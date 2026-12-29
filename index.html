@@ -989,31 +989,30 @@ const FIREBASE_CONFIG = {
     }
 
 document.getElementById("memberLoginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const phone = normalizePhone(document.getElementById("mLoginPhone").value);
-  const pin = document.getElementById("mLoginPin").value.trim();
-  let rec = directory[phone];
-  if (typeof cloudEnabled !== "undefined" && cloudEnabled && typeof fbDb !== "undefined" && fbDb) {
-    try {
-      const snap = await fbDb.ref(`hwhl_v3/directory/${phone}`).once("value");
-      if (snap.exists()) {
-        rec = snap.val();
-        directory[phone] = rec;
+      e.preventDefault();
+      const phone = normalizePhone(document.getElementById("mLoginPhone").value);
+      const pin = document.getElementById("mLoginPin").value.trim();
+      let rec = directory[phone];
+      if (typeof cloudEnabled !== "undefined" && cloudEnabled && typeof fbDb !== "undefined" && fbDb) {
+        try {
+          const snap = await fbDb.ref(`hwhl_v3/directory/${phone}`).once("value");
+          if (snap.exists()) {
+            rec = snap.val();
+            directory[phone] = rec;
+          }
+        } catch (err) {
+          console.warn("Cloud directory lookup failed:", err);
+        }
       }
-    } catch (err) {
-      console.warn("Cloud directory lookup failed:", err);
-    }
-  }
-  if (!rec || rec.pinHash !== hashPin(pin, phone)) {
-    return showGateMessage("Invalid mobile number or 4-digit PIN.");
-  }
-  if (rec.status === "pending") {
-    return showGateMessage("Your account is pending approval. Please contact Coach Sudhir Sharma.");
-  }
-  if (rec.status === "blocked") {
-    return showGateMessage("Your access has been paused.");
-  }
-});
+      if (!rec || rec.pinHash !== hashPin(pin, phone)) {
+        return showGateMessage("Invalid mobile number or 4-digit PIN.");
+      }
+      if (rec.status === "pending") {
+        return showGateMessage("Your account is pending approval. Please contact Coach Sudhir Sharma.");
+      }
+      if (rec.status === "blocked") {
+        return showGateMessage("Your access has been paused.");
+      }
       // Automatically unlocks Admin Console if rec.role === "admin"
       unlockApp(rec);
     });
@@ -1026,6 +1025,20 @@ document.getElementById("memberLoginForm").addEventListener("submit", async (e) 
       const batch = document.getElementById("rBatch").value;
       const buddy = document.getElementById("rBuddy").value.trim() || "Coach Sudhir Sharma";
 
+      if (phone.length < 10 || !/^\d{4}$/.test(pin)) {
+        return showGateMessage("Enter a valid 10-digit mobile number and 4-digit PIN.");
+      }
+      if (directory[phone]) {
+        return showGateMessage("This mobile number is already registered. Please log in.");
+      }
+
+      directory[phone] = {
+        uid: `phone_${phone}`,
+        id: `HWHL-${phone.slice(-4)}`,
+        name, phone, batch, buddy,
+        role: "member",
+        status: "pending",
+        pinHash: hashPin(pin, phone)
       if (phone.length < 10 || !/^\d{4}$/.test(pin)) {
         return showGateMessage("Enter a valid 10-digit mobile number and 4-digit PIN.");
       }
