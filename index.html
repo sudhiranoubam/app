@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>21-Day HWHL Optimal Health App | Members Portal</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 88px;
+    }
+
+    /* ==================== FULL-SCREEN AUTH GATE ==================== */
+    #authGate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #0d9488 100%);
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .gate-brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .gate-brand img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary-light);
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .gate-brand h1 {
+      font-size: 1.3rem;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .gate-brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .gate-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .gate-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 8px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .gate-tab-btn.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ==================== APP SHELL (HIDDEN UNTIL LOGIN) ==================== */
+    #appShell {
+      display: none;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: #fff;
+    }
+
+    .brand-title h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .brand-title p {
+      font-size: 0.74rem;
+      opacity: 0.9;
+    }
+
+    .desktop-nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .nav-btn.active { background: #ffffff; color: var(--primary-dark); }
+    .nav-btn.admin-tab { background: #f59e0b; color: #0f172a; }
+    .nav-btn.admin-tab.active { background: #fef3c7; color: #92400e; }
+
+    main {
+      max-width: 1120px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 { font-size: 1.18rem; margin-bottom: 6px; color: var(--primary-dark); }
+    .card h3 { font-size: 1rem; margin-bottom: 10px; color: var(--text); }
+    .subtitle { font-size: 0.87rem; color: var(--muted); margin-bottom: 14px; }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge.admin { background: #fef3c7; color: #92400e; }
+    .badge.pending { background: #ffedd5; color: #9a3412; }
+    .badge.active-m { background: #dcfce7; color: #166534; }
+    .badge.blocked { background: #fee2e2; color: #991b1b; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .status-pill.offline { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+
+    /* Forms & Buttons */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .form-grid .field { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-whatsapp { background: #16a34a; }
+    .btn-whatsapp:hover { background: #15803d; }
+    .btn-amber { background: #d97706; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-outline:hover { background: #fef2f2; }
+
+    /* Progress & Days */
+    .progress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .progress-box { background: #f1f5f9; padding: 12px 14px; border-radius: 12px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+    .progress-track { height: 10px; background: #cbd5e1; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), #14b8a6); border-radius: 999px; transition: width 0.3s ease; }
+
+    .day-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+    .day-btn {
+      min-width: 54px; padding: 9px 6px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-weight: 600; font-size: 0.82rem; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .day-btn span { font-size: 0.68rem; color: var(--muted); }
+    .day-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .day-btn.active span { color: var(--primary-light); }
+    .day-btn.completed { border-color: #10b981; background: #ecfdf5; }
+    .day-btn.completed.active { background: var(--primary); color: #fff; }
+
+    .habit-list { display: grid; gap: 10px; }
+    .habit-item {
+      display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+    }
+    .habit-item input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); }
+    .habit-item.done { background: #f0fdfa; border-color: #99f6e4; }
+    .habit-title { font-weight: 600; font-size: 0.94rem; }
+    .habit-desc { font-size: 0.8rem; color: var(--muted); }
+
+    /* Stats */
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+    .stat-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 14px; text-align: center; }
+    .stat-value { font-size: 1.4rem; font-weight: 800; color: var(--primary-dark); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* Plate */
+    .plate-layout { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .plate-visual {
+      width: 140px; height: 140px; border-radius: 50%;
+      background: conic-gradient(#16a34a 0% 50%, #f59e0b 50% 75%, #3b82f6 75% 100%);
+      border: 6px solid #fff; box-shadow: 0 0 0 3px var(--border), var(--shadow); flex-shrink: 0;
+    }
+    .plate-legend { flex: 1; min-width: 220px; display: grid; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; }
+    .dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
+
+    /* Member Pass */
+    .member-pass {
+      background: linear-gradient(135deg, #0f766e, #115e59); color: #fff;
+      border-radius: 16px; padding: 20px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .member-pass.is-admin { background: linear-gradient(135deg, #b45309, #d97706); }
+    .member-id-pill { background: rgba(255,255,255,0.2); padding: 7px 14px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; }
+
+    /* Group Chat + Photos */
+    .group-chat-box { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #f8fafc; }
+    .group-chat-toolbar {
+      background: #fff; border-bottom: 1px solid var(--border); padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .group-chat-feed { height: 320px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .g-msg { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; max-width: 85%; align-self: flex-start; }
+    .g-msg.mine { background: #f0fdfa; border-color: #99f6e4; align-self: flex-end; }
+    .g-msg.admin-msg { background: #fffbeb; border-color: #fde68a; }
+    .g-msg-meta { font-size: 0.74rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 2px; }
+    .g-msg-time { font-size: 0.68rem; color: var(--muted); margin-top: 4px; }
+    .g-msg img.chat-photo {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: block;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .chat-photo-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 1.15rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chat-photo-btn:hover { background: #e2e8f0; }
+
+    #photoPreviewBar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #f0fdfa;
+      border-top: 1px solid var(--border);
+    }
+    #photoPreviewBar img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #99f6e4;
+    }
+
+    #photoLightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #photoLightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 12px;
+    }
+
+    .group-chat-form { display: flex; gap: 8px; padding: 10px; background: #fff; border-top: 1px solid var(--border); }
+    .group-chat-form input[type="text"] { flex: 1; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.92rem; }
+
+    /* Admin Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #f1f5f9; font-weight: 700; color: #334155; }
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Quiz */
+    .quiz-q { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+    .quiz-q p { font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+    .quiz-options { display: grid; gap: 6px; }
+    .quiz-options label { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; cursor: pointer; }
+    .dosha-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .dosha-card { padding: 12px; border-radius: 12px; border: 1px solid var(--border); text-align: center; background: #f8fafc; }
+    .dosha-card.highlight { border-color: var(--primary); background: #f0fdfa; }
+
+    footer { text-align: center; padding: 20px 16px; color: var(--muted); font-size: 0.82rem; }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid var(--border); z-index: 60;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 12px rgba(15,23,42,0.08);
+    }
+    .mobile-nav-inner { display: flex; justify-content: space-around; }
+    .m-nav-btn {
+      background: transparent; border: none; padding: 6px 4px; border-radius: 10px;
+      font-size: 0.64rem; font-weight: 600; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; flex: 1;
+    }
+    .m-nav-btn .icon { font-size: 1.05rem; }
+    .m-nav-btn.active { color: var(--primary); background: #f0fdfa; }
+
+    @media (max-width: 820px) {
+      .desktop-nav { display: none; }
+      .mobile-nav { display: block; }
+      .progress-grid, .dosha-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== MEMBERS-ONLY LOGIN GATE (AUTO-DETECTS ADMIN) ==================== -->
+  <div id="authGate">
+    <div class="gate-card">
+      <div class="gate-brand">
+        <img
+          src="logo.png"
+          alt="HWHL Logo"
+          onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%230f766e%22/><text x=%2250%22 y=%2256%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22>HWHL</text></svg>';"
+        />
+        <h1>21-Day HWHL Optimal Health</h1>
+        <p>Members-Only Portal • Coach Sudhir Sharma</p>
+      </div>
+
+      <div class="gate-tabs">
+        <button type="button" class="gate-tab-btn active" data-gate-mode="member-login">Member Login</button>
+        <button type="button" class="gate-tab-btn" data-gate-mode="request-access">New Member</button>
+      </div>
+
+      <!-- Unified Login Form (Members & Admin use the same box) -->
+      <form id="memberLoginForm">
+        <div class="field">
+          <label for="mLoginPhone">Registered Mobile Number</label>
+          <input type="tel" id="mLoginPhone" placeholder="10-digit number" required />
+        </div>
+        <div class="field">
+          <label for="mLoginPin">4-Digit PIN</label>
+          <input type="password" id="mLoginPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required />
+        </div>
+        <button type="submit" class="btn btn-block">Sign In</button>
+      </form>
+
+      <!-- Request Access (New Member) -->
+      <form id="requestAccessForm" style="display:none;">
+        <div class="field">
+          <label for="rName">Full Name</label>
+          <input type="text" id="rName" placeholder="e.g., Tomba Singh" required />
+        </div>
+        <div class="field">
+          <label for="rPhone">Mobile Number</label>
+          <input type="tel" id="rPhone" placeholder="10-digit number" required />
+        </div>
+        <div class="field">
+          <label for="rPin">Choose 4-Digit PIN</label>
+          <input type="password" id="rPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4 digits" required />
+        </div>
+        <div class="field">
+          <label for="rBatch">Batch</label>
+          <select id="rBatch">
+            <option value="Batch 26">Batch 26 (Upcoming)</option>
+            <option value="Batch 25" selected>Batch 25</option>
+            <option value="Batch 24">Batch 24</option>
+            <option value="Alumni (Batch 1-23)">Alumni (Batch 1–23)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rBuddy">Health Buddy Name</label>
+          <input type="text" id="rBuddy" placeholder="e.g., Coach Sudhir Sharma" />
+        </div>
+        <button type="submit" class="btn btn-block">Request Member Access</button>
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:8px; text-align:center;">
+          New requests stay <strong>Pending</strong> until approved by Coach Sudhir Sharma.
+        </p>
+      </form>
+
+      <p id="gateMessage" style="margin-top:12px; font-size:0.85rem; font-weight:600; text-align:center; color:var(--danger);"></p>
+      <div style="margin-top:14px; text-align:center;">
+        <span id="gateSyncPill" class="status-pill offline">Local Mode</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PROTECTED APP SHELL ==================== -->
+  <div id="appShell">
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <img
+            src="logo.png"
+            alt="HWHL Logo"
+            onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23ffffff%22/><text x=%2250%22 y=%2256%22 font-family=%22Arial%22 font-size=%2224%22 font-weight=%22bold%22 fill=%22%230f766e%22 text-anchor=%22middle%22>HWHL</text></svg>';"
+          />
+          <div class="brand-title">
+            <h1>21-Day HWHL Optimal Health</h1>
+            <p id="headerUserSubtitle">Signed in</p>
+          </div>
+        </div>
+
+        <nav class="desktop-nav">
+          <button class="nav-btn active" data-tab="tracker">21-Day Tracker</button>
+          <button class="nav-btn" data-tab="health">Health Check</button>
+          <button class="nav-btn" data-tab="prakriti">Prakriti</button>
+          <button class="nav-btn" data-tab="member">My Profile</button>
+          <button class="nav-btn" data-tab="chatroom">Group Chat</button>
+          <button class="nav-btn admin-tab" id="navAdminBtn" data-tab="admin" style="display:none;">Admin Console</button>
+          <button class="nav-btn" id="headerLogoutBtn" style="background:rgba(220,38,38,0.85);">Sign Out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: 21-DAY TRACKER -->
+      <section id="tracker" class="tab-panel active">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h2>21-Day Wellness Tracker</h2>
+              <p class="subtitle" style="margin-bottom:8px;">Daily habit check-ins saved to your Member ID.</p>
+            </div>
+            <span id="syncStatusPill" class="status-pill offline">Local Mode</span>
+          </div>
+          <div class="progress-grid">
+            <div class="progress-box">
+              <div class="progress-label"><span>Overall 21-Day Progress</span><span id="overallPct">0%</span></div>
+              <div class="progress-track"><div id="overallBar" class="progress-fill"></div></div>
+            </div>
+            <div class="progress-box">
+              <div class="progress-label"><span id="dayProgressLabel">Day 1 Progress</span><span id="dayPct">0%</span></div>
+              <div class="progress-track"><div id="dayBar" class="progress-fill"></div></div>
+            </div>
+          </div>
+          <div id="dayStrip" class="day-strip"></div>
+        </div>
+
+        <div class="card">
+          <h3>Balanced Meal Plate Guide</h3>
+          <div class="plate-layout">
+            <div class="plate-visual"></div>
+            <div class="plate-legend">
+              <div class="legend-item"><span class="dot" style="background:#16a34a;"></span><span><strong>50% Vegetables &amp; Fruits</strong> (Fiber &amp; seasonal greens)</span></div>
+              <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span><span><strong>25% Quality Protein</strong> (Balanced daily protein)</span></div>
+              <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span><span><strong>25% Smart Carbohydrates</strong> (Chak-hao, whole grains, millets)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+            <h3 id="habitDayHeading" style="margin:0;">Day 1 Daily Checklist</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="resetDayBtn">Reset Day</button>
+          </div>
+          <div id="habitList" class="habit-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HEALTH CHECK -->
+      <section id="health" class="tab-panel">
+        <div class="card">
+          <h2>Energy &amp; BMI Check</h2>
+          <p class="subtitle">Mifflin-St Jeor equation &amp; Asia-Pacific BMI standards.</p>
+          <form id="healthForm">
+            <div class="form-grid">
+              <div class="field"><label>Gender</label><select id="hcGender"><option value="male">Male</option><option value="female">Female</option></select></div>
+              <div class="field"><label>Age</label><input type="number" id="hcAge" value="35" required /></div>
+              <div class="field"><label>Weight (kg)</label><input type="number" step="0.1" id="hcWeight" value="68" required /></div>
+              <div class="field"><label>Height (cm)</label><input type="number" step="0.1" id="hcHeight" value="168" required /></div>
+              <div class="field"><label>Activity</label><select id="hcActivity"><option value="1.2">Sedentary</option><option value="1.375" selected>Lightly Active</option><option value="1.55">Moderately Active</option><option value="1.725">Very Active</option></select></div>
+            </div>
+            <button type="submit" class="btn">Calculate Results</button>
+          </form>
+          <div id="healthResults" style="display:none;">
+            <div class="result-grid">
+              <div class="stat-box"><div class="stat-value" id="resBMI">-</div><div class="stat-label" id="resBMICat">BMI</div></div>
+              <div class="stat-box"><div class="stat-value" id="resBMR">-</div><div class="stat-label">BMR</div></div>
+              <div class="stat-box"><div class="stat-value" id="resTDEE">-</div><div class="stat-label">TDEE</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PRAKRITI -->
+      <section id="prakriti" class="tab-panel">
+        <div class="card">
+          <h2>Ayurvedic Prakriti Self-Check</h2>
+          <form id="prakritiForm">
+            <div class="quiz-q"><p>1. Body Frame</p><div class="quiz-options"><label><input type="radio" name="q1" value="vata" required /> Lean, light</label><label><input type="radio" name="q1" value="pitta" /> Medium, athletic</label><label><input type="radio" name="q1" value="kapha" /> Solid, broader build</label></div></div>
+            <div class="quiz-q"><p>2. Skin Type</p><div class="quiz-options"><label><input type="radio" name="q2" value="vata" required /> Dry, cool</label><label><input type="radio" name="q2" value="pitta" /> Warm, sensitive</label><label><input type="radio" name="q2" value="kapha" /> Smooth, oily/moist</label></div></div>
+            <div class="quiz-q"><p>3. Digestion</p><div class="quiz-options"><label><input type="radio" name="q3" value="vata" required /> Irregular, variable</label><label><input type="radio" name="q3" value="pitta" /> Strong, sharp</label><label><input type="radio" name="q3" value="kapha" /> Steady, slow</label></div></div>
+            <div class="quiz-q"><p>4. Sleep Pattern</p><div class="quiz-options"><label><input type="radio" name="q4" value="vata" required /> Light sleeper</label><label><input type="radio" name="q4" value="pitta" /> Moderate</label><label><input type="radio" name="q4" value="kapha" /> Deep, heavy</label></div></div>
+            <button type="submit" class="btn">Check My Prakriti</button>
+          </form>
+          <div id="prakritiResult" style="display:none; margin-top:16px;">
+            <h3 id="prakritiDominant">Result</h3>
+            <div class="dosha-cards">
+              <div class="dosha-card" id="cardVata"><strong>Vata</strong><div class="stat-value" id="scoreVata">0</div></div>
+              <div class="dosha-card" id="cardPitta"><strong>Pitta</strong><div class="stat-value" id="scorePitta">0</div></div>
+              <div class="dosha-card" id="cardKapha"><strong>Kapha</strong><div class="stat-value" id="scoreKapha">0</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MY PROFILE & BCA -->
+      <section id="member" class="tab-panel">
+        <div class="member-pass" id="memberPassCard">
+          <div>
+            <p style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em;" id="dashRoleLabel">HWHL Member</p>
+            <h3 id="dashName" style="font-size:1.25rem;">Member Name</h3>
+            <p id="dashMeta" style="font-size:0.84rem; opacity:0.92;">Batch 25</p>
+          </div>
+          <div class="member-id-pill" id="dashId">HWHL-0000</div>
+        </div>
+
+        <div class="card">
+          <h3>Day 1 vs. Day 21 BCA Progress Log</h3>
+          <form id="bcaForm">
+            <div class="form-grid">
+              <div class="field"><label>Checkpoint</label><select id="bcaStage"><option value="day1">Day 1 (Baseline)</option><option value="day21">Day 21 (Final)</option></select></div>
+              <div class="field"><label>Weight (kg)</label><input type="number" step="0.1" id="bcaWeight" required /></div>
+              <div class="field"><label>Body Fat (%)</label><input type="number" step="0.1" id="bcaFat" /></div>
+              <div class="field"><label>Visceral Fat</label><input type="number" step="0.5" id="bcaVisceral" /></div>
+              <div class="field"><label>Muscle (%)</label><input type="number" step="0.1" id="bcaMuscle" /></div>
+            </div>
+            <button type="submit" class="btn">Save BCA Reading</button>
+          </form>
+          <div class="result-grid">
+            <div class="stat-box"><div class="stat-value" id="bcaD1Weight">-</div><div class="stat-label">Day 1 Weight</div></div>
+            <div class="stat-box"><div class="stat-value" id="bcaD21Weight">-</div><div class="stat-label">Day 21 Weight</div></div>
+            <div class="stat-box"><div class="stat-value" id="bcaDiff">-</div><div class="stat-label">Change</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <button type="button" id="shareProgressBtn" class="btn btn-whatsapp btn-block">Share Progress Update on WhatsApp</button>
+        </div>
+      </section>
+
+      <!-- TAB 5: GROUP CHAT -->
+      <section id="chatroom" class="tab-panel">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h2>Members-Only Group Chat</h2>
+              <p class="subtitle" style="margin:0;">Share meal plates, 4:30 AM check-ins, photos, and encouragement.</p>
+            </div>
+            <select id="chatRoomSelect" style="padding:8px 12px; border-radius:10px; border:1px solid #cbd5e1; font-weight:600;">
+              <option value="batch25">Batch 25 Room</option>
+              <option value="batch26">Batch 26 Room</option>
+              <option value="general">General Wellness Room</option>
+            </select>
+          </div>
+
+          <div class="group-chat-box">
+            <div class="group-chat-toolbar">
+              <span id="chatIdentityLabel" style="font-size:0.84rem; font-weight:700; color:var(--primary-dark);">Member</span>
+              <button type="button" id="adminClearChatBtn" class="btn btn-outline btn-sm" style="display:none;">Clear Room (Admin)</button>
+            </div>
+            <div id="groupChatFeed" class="group-chat-feed"></div>
+            <div id="photoPreviewBar">
+              <img id="photoPreviewImg" src="" alt="Preview" />
+              <span style="font-size:0.82rem; font-weight:600; flex:1; color:var(--primary-dark);">Photo ready to send</span>
+              <button type="button" id="clearPhotoBtn" class="btn btn-outline btn-sm">Remove</button>
+            </div>
+            <form id="groupChatForm" class="group-chat-form">
+              <label class="chat-photo-btn" title="Attach photo">
+                📷
+                <input type="file" id="groupChatPhotoInput" accept="image/*" hidden />
+              </label>
+              <input type="text" id="groupChatInput" placeholder="Write a message or caption..." />
+              <button type="submit" class="btn">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ADMIN CONSOLE (ONLY VISIBLE AFTER ADMIN SIGN-IN) -->
+      <section id="admin" class="tab-panel">
+        <div class="card">
+          <span class="badge admin">Admin Only • Coach Sudhir Sharma</span>
+          <h2>Member Management &amp; Progress Console</h2>
+          <p class="subtitle">Approve pending access requests, add members directly, reset PINs, or monitor 21-day completion across all cohorts.</p>
+
+          <div class="result-grid" style="margin-bottom:16px;">
+            <div class="stat-box"><div class="stat-value" id="admTotalCount">0</div><div class="stat-label">Total Accounts</div></div>
+            <div class="stat-box"><div class="stat-value" id="admActiveCount">0</div><div class="stat-label">Active Members</div></div>
+            <div class="stat-box"><div class="stat-value" id="admPendingCount">0</div><div class="stat-label">Pending Approval</div></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name / ID</th>
+                  <th>Phone</th>
+                  <th>Batch</th>
+                  <th>Status</th>
+                  <th>21-Day %</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminMemberTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Add / Pre-Approve a Member Directly</h3>
+          <form id="adminAddMemberForm">
+            <div class="form-grid">
+              <div class="field"><label>Full Name</label><input type="text" id="admNewName" required /></div>
+              <div class="field"><label>Mobile Number</label><input type="tel" id="admNewPhone" required /></div>
+              <div class="field"><label>4-Digit PIN</label><input type="text" id="admNewPin" maxlength="4" pattern="[0-9]{4}" required /></div>
+              <div class="field"><label>Batch</label><select id="admNewBatch"><option value="Batch 26">Batch 26</option><option value="Batch 25" selected>Batch 25</option><option value="Batch 24">Batch 24</option><option value="Alumni">Alumni</option></select></div>
+              <div class="field"><label>Health Buddy</label><input type="text" id="admNewBuddy" value="Coach Sudhir Sharma" /></div>
+            </div>
+            <button type="submit" class="btn">Add &amp; Approve Member</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Change Admin 4-Digit PIN</h3>
+          <form id="adminPinForm" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="field" style="margin:0; max-width:200px;">
+              <label>New Admin PIN</label>
+              <input type="password" id="admChangePinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4 digits" required />
+            </div>
+            <button type="submit" class="btn btn-amber">Update Admin PIN</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p><strong>Sudhir Sharma's HWHL – Healthy Weight Healthy Living</strong></p>
+      <p>Members-Only App • Powered by Wellness Solutions, Imphal</p>
+    </footer>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-nav">
+      <div class="mobile-nav-inner">
+        <button class="m-nav-btn active" data-tab="tracker"><span class="icon">📅</span><span>Tracker</span></button>
+        <button class="m-nav-btn" data-tab="health"><span class="icon">⚖️</span><span>Health</span></button>
+        <button class="m-nav-btn" data-tab="member"><span class="icon">🪪</span><span>Profile</span></button>
+        <button class="m-nav-btn" data-tab="chatroom"><span class="icon">👥</span><span>Chat</span></button>
+        <button class="m-nav-btn" id="mNavAdminBtn" data-tab="admin" style="display:none;"><span class="icon">🛡️</span><span>Admin</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Lightbox for full-size photo view -->
+  <div id="photoLightbox" onclick="this.style.display='none'">
+    <img id="lightboxImg" src="" alt="Full view" />
+  </div>
+
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. OPTIONAL FIREBASE CONFIG (Paste keys to enable multi-device cloud sync)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "PASTE_API_KEY",
+      authDomain: "PASTE_PROJECT.firebaseapp.com",
+      databaseURL: "https://PASTE_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "PASTE_PROJECT",
+      appId: "PASTE_APP_ID"
+    };
+
+    let fbDb = null;
+    let cloudEnabled = false;
+    if (FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE_")) {
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        fbDb = firebase.database();
+        cloudEnabled = true;
+      } catch (e) { console.warn("Firebase fallback:", e); }
+    }
+
+    // =========================================================================
+    // 2. DATA STORE & HELPERS
+    // =========================================================================
+    const HABITS = [
+      { id: "morning", title: "4:30 AM Wake & Breathwork", desc: "Morning meditation, gratitude, and deep breathing" },
+      { id: "movement", title: "Daily Movement / Yoga", desc: "30+ minutes of exercise, yoga, or brisk walking" },
+      { id: "hydration", title: "Proper Hydration", desc: "2.5 – 3 liters of water throughout the day" },
+      { id: "plate", title: "Balanced Meal Plate", desc: "50% veggies/fruits, 25% protein, 25% smart carbs" },
+      { id: "protein", title: "Daily Protein & Nutrition", desc: "Hit your daily protein & micronutrient goals" },
+      { id: "sleep", title: "Restful Sleep Routine", desc: "7–8 hours of quality night rest" }
+    ];
+
+    const DIR_KEY = "hwhl_v3_directory";
+    const TRACKER_KEY = "hwhl_v3_trackers";
+    const BCA_KEY = "hwhl_v3_bca";
+    const CHAT_KEY = "hwhl_v3_chats";
+    const SESSION_KEY = "hwhl_v3_session";
+
+    function normalizePhone(raw) {
+      const d = (raw || "").replace(/\D/g, "");
+      return d.length > 10 && d.startsWith("91") ? d.slice(-10) : d;
+    }
+
+    function hashPin(pin, phone) {
+      const s = `${phone}:${pin}`;
+      let h = 0;
+      for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+      return "pin_" + Math.abs(h);
+    }
+
+    const DEFAULT_ADMIN_PHONE = "8974292804";
+    let directory = JSON.parse(localStorage.getItem(DIR_KEY) || "null") || {
+      [DEFAULT_ADMIN_PHONE]: {
+        uid: `phone_${DEFAULT_ADMIN_PHONE}`,
+        id: "HWHL-ADMIN",
+        name: "Coach Sudhir Sharma",
+        phone: DEFAULT_ADMIN_PHONE,
+        batch: "Mentor",
+        buddy: "Admin",
+        role: "admin",
+        status: "active",
+        pinHash: hashPin("2026", DEFAULT_ADMIN_PHONE)
+      }
+    };
+
+    let allTrackers = JSON.parse(localStorage.getItem(TRACKER_KEY) || "{}");
+    let allBca = JSON.parse(localStorage.getItem(BCA_KEY) || "{}");
+    let chatRooms = JSON.parse(localStorage.getItem(CHAT_KEY) || JSON.stringify({
+      batch25: [{ uid: "phone_8974292804", sender: "Coach Sudhir Sharma", role: "admin", batch: "Mentor", text: "Welcome Batch 25! Share your meal plates & 4:30 AM photos here.", time: "04:30 AM" }],
+      batch26: [{ uid: "phone_8974292804", sender: "Coach Sudhir Sharma", role: "admin", batch: "Mentor", text: "Batch 26 members-only room is ready.", time: "Today" }],
+      general: [{ uid: "phone_8974292804", sender: "Coach Sudhir Sharma", role: "admin", batch: "Mentor", text: "Ageing is inevitable, but decay is optional.", time: "Today" }]
+    }));
+
+    let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    let currentDay = 1;
+    let activeChatRef = null;
+
+    function persistAll() {
+      localStorage.setItem(DIR_KEY, JSON.stringify(directory));
+      localStorage.setItem(TRACKER_KEY, JSON.stringify(allTrackers));
+      localStorage.setItem(BCA_KEY, JSON.stringify(allBca));
+      localStorage.setItem(CHAT_KEY, JSON.stringify(chatRooms));
+    }
+
+    function syncToCloud() {
+      if (!cloudEnabled || !fbDb) return;
+      fbDb.ref("hwhl_v3/directory").set(directory);
+      if (currentUser) {
+        fbDb.ref(`hwhl_v3/trackers/${currentUser.phone}`).set(allTrackers[currentUser.phone] || {});
+        fbDb.ref(`hwhl_v3/bca/${currentUser.phone}`).set(allBca[currentUser.phone] || {});
+      }
+    }
+
+    function getUserTracker(phone) {
+      if (!allTrackers[phone]) allTrackers[phone] = {};
+      return allTrackers[phone];
+    }
+
+    function calcOverallPct(phone) {
+      const tr = allTrackers[phone] || {};
+      let done = 0;
+      for (let d = 1; d <= 21; d++) {
+        const dd = tr[d] || {};
+        done += HABITS.filter(h => dd[h.id]).length;
+      }
+      return Math.round((done / (21 * HABITS.length)) * 100);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 3. AUTH GATE LOGIC (UNIFIED LOGIN + AUTO-DETECT ADMIN)
+    // =========================================================================
+    document.querySelectorAll("[data-gate-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-gate-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.gateMode;
+        document.getElementById("memberLoginForm").style.display = mode === "member-login" ? "block" : "none";
+        document.getElementById("requestAccessForm").style.display = mode === "request-access" ? "block" : "none";
+        document.getElementById("gateMessage").textContent = "";
+      });
+    });
+
+    function showGateMessage(msg, isError = true) {
+      const el = document.getElementById("gateMessage");
+      el.style.color = isError ? "var(--danger)" : "var(--success)";
+      el.textContent = msg;
+    }
+
+    function unlockApp(user) {
+      currentUser = user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+
+      const isAdmin = user.role === "admin";
+      document.getElementById("navAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("mNavAdminBtn").style.display = isAdmin ? "flex" : "none";
+      document.getElementById("adminClearChatBtn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("headerUserSubtitle").textContent = `${user.name} (${isAdmin ? "ADMIN" : user.batch})`;
+
+      document.getElementById("memberPassCard").classList.toggle("is-admin", isAdmin);
+      document.getElementById("dashRoleLabel").textContent = isAdmin ? "HWHL Administrator" : "HWHL Approved Member";
+      document.getElementById("dashName").textContent = user.name;
+      document.getElementById("dashMeta").textContent = `${user.batch} • Buddy: ${user.buddy || "Coach Sudhir Sharma"}`;
+      document.getElementById("dashId").textContent = user.id;
+
+      const pill = document.getElementById("syncStatusPill");
+      const gatePill = document.getElementById("gateSyncPill");
+      if (cloudEnabled) {
+        pill.textContent = "Cloud Synced"; pill.classList.remove("offline");
+        gatePill.textContent = "Cloud Ready"; gatePill.classList.remove("offline");
+      } else {
+        pill.textContent = "Local Mode"; pill.classList.add("offline");
+      }
+
+      renderTracker();
+      renderBCA();
+      renderGroupChat();
+      if (isAdmin) renderAdminConsole();
+      switchTab(isAdmin ? "admin" : "tracker");
+    }
+
+    function lockApp() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("authGate").style.display = "flex";
+    }
+
+    document.getElementById("memberLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const phone = normalizePhone(document.getElementById("mLoginPhone").value);
+      const pin = document.getElementById("mLoginPin").value.trim();
+      const rec = directory[phone];
+      if (!rec || rec.pinHash !== hashPin(pin, phone)) {
+        return showGateMessage("Invalid mobile number or 4-digit PIN.");
+      }
+      if (rec.status === "pending") {
+        return showGateMessage("Your account is pending approval. Please contact Coach Sudhir Sharma.");
+      }
+      if (rec.status === "blocked") {
+        return showGateMessage("Your access has been paused.");
+      }
+      // Automatically unlocks Admin Console if rec.role === "admin"
+      unlockApp(rec);
+    });
+
+    document.getElementById("requestAccessForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("rName").value.trim();
+      const phone = normalizePhone(document.getElementById("rPhone").value);
+      const pin = document.getElementById("rPin").value.trim();
+      const batch = document.getElementById("rBatch").value;
+      const buddy = document.getElementById("rBuddy").value.trim() || "Coach Sudhir Sharma";
+
+      if (phone.length < 10 || !/^\d{4}$/.test(pin)) {
+        return showGateMessage("Enter a valid 10-digit mobile number and 4-digit PIN.");
+      }
+      if (directory[phone]) {
+        return showGateMessage("This mobile number is already registered. Please log in.");
+      }
+
+      directory[phone] = {
+        uid: `phone_${phone}`,
+        id: `HWHL-${phone.slice(-4)}`,
+        name, phone, batch, buddy,
+        role: "member",
+        status: "pending",
+        pinHash: hashPin(pin, phone)
+      };
+      persistAll();
+      syncToCloud();
+      e.target.reset();
+      showGateMessage("Request submitted! Coach Sudhir Sharma will approve your access shortly.", false);
+    });
+
+    document.getElementById("headerLogoutBtn").addEventListener("click", lockApp);
+
+    // =========================================================================
+    // 4. NAVIGATION
+    // =========================================================================
+    function switchTab(tabId) {
+      if (tabId === "admin" && (!currentUser || currentUser.role !== "admin")) return;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      document.querySelectorAll("[data-tab]").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabId));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // 5. 21-DAY TRACKER, HEALTH CHECK & PRAKRITI
+    // =========================================================================
+    function renderTracker() {
+      if (!currentUser) return;
+      const tr = getUserTracker(currentUser.phone);
+      const strip = document.getElementById("dayStrip");
+      strip.innerHTML = "";
+      for (let d = 1; d <= 21; d++) {
+        const dd = tr[d] || {};
+        const done = HABITS.filter(h => dd[h.id]).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn" + (d === currentDay ? " active" : "") + (done === HABITS.length ? " completed" : "");
+        btn.innerHTML = `Day ${d}<span>${done}/${HABITS.length}</span>`;
+        btn.addEventListener("click", () => { currentDay = d; renderTracker(); });
+        strip.appendChild(btn);
+      }
+
+      const dayData = tr[currentDay] || {};
+      const dayDone = HABITS.filter(h => dayData[h.id]).length;
+      const dayPct = Math.round((dayDone / HABITS.length) * 100);
+      const overallPct = calcOverallPct(currentUser.phone);
+
+      document.getElementById("habitDayHeading").textContent = `Day ${currentDay} Daily Checklist`;
+      document.getElementById("dayProgressLabel").textContent = `Day ${currentDay} Progress`;
+      document.getElementById("dayPct").textContent = dayPct + "%";
+      document.getElementById("dayBar").style.width = dayPct + "%";
+      document.getElementById("overallPct").textContent = overallPct + "%";
+      document.getElementById("overallBar").style.width = overallPct + "%";
+
+      const list = document.getElementById("habitList");
+      list.innerHTML = "";
+      HABITS.forEach(h => {
+        const checked = !!dayData[h.id];
+        const label = document.createElement("label");
+        label.className = "habit-item" + (checked ? " done" : "");
+        label.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""} /><div><div class="habit-title">${h.title}</div><div class="habit-desc">${h.desc}</div></div>`;
+        label.querySelector("input").addEventListener("change", (ev) => {
+          if (!tr[currentDay]) tr[currentDay] = {};
+          tr[currentDay][h.id] = ev.target.checked;
+          persistAll(); syncToCloud(); renderTracker();
+          if (currentUser.role === "admin") renderAdminConsole();
+        });
+        list.appendChild(label);
+      });
+    }
+
+    document.getElementById("resetDayBtn").addEventListener("click", () => {
+      if (!currentUser || !confirm(`Reset Day ${currentDay}?`)) return;
+      getUserTracker(currentUser.phone)[currentDay] = {};
+      persistAll(); syncToCloud(); renderTracker();
+    });
+
+    document.getElementById("healthForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const g = document.getElementById("hcGender").value;
+      const a = +document.getElementById("hcAge").value;
+      const w = +document.getElementById("hcWeight").value;
+      const h = +document.getElementById("hcHeight").value;
+      const act = +document.getElementById("hcActivity").value;
+      const bmi = w / Math.pow(h / 100, 2);
+      const bmr = (10 * w) + (6.25 * h) - (5 * a) + (g === "male" ? 5 : -161);
+      document.getElementById("resBMI").textContent = bmi.toFixed(1);
+      document.getElementById("resBMICat").textContent = bmi < 18.5 ? "Underweight" : bmi <= 22.9 ? "Normal" : bmi <= 24.9 ? "Overweight" : "Obese";
+      document.getElementById("resBMR").textContent = Math.round(bmr) + " kcal";
+      document.getElementById("resTDEE").textContent = Math.round(bmr * act) + " kcal";
+      document.getElementById("healthResults").style.display = "block";
+    });
+
+    document.getElementById("prakritiForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const s = { vata: 0, pitta: 0, kapha: 0 };
+      for (let i = 1; i <= 4; i++) s[document.querySelector(`input[name="q${i}"]:checked`).value]++;
+      document.getElementById("scoreVata").textContent = s.vata;
+      document.getElementById("scorePitta").textContent = s.pitta;
+      document.getElementById("scoreKapha").textContent = s.kapha;
+      const max = Math.max(s.vata, s.pitta, s.kapha);
+      const tops = Object.keys(s).filter(k => s[k] === max);
+      document.querySelectorAll(".dosha-card").forEach(c => c.classList.remove("highlight"));
+      tops.forEach(t => document.getElementById("card" + t[0].toUpperCase() + t.slice(1)).classList.add("highlight"));
+      document.getElementById("prakritiDominant").textContent = "Dominant: " + tops.map(t => t[0].toUpperCase() + t.slice(1)).join(" – ");
+      document.getElementById("prakritiResult").style.display = "block";
+    });
+
+    // =========================================================================
+    // 6. BCA & WHATSAPP
+    // =========================================================================
+    function renderBCA() {
+      if (!currentUser) return;
+      const b = allBca[currentUser.phone] || {};
+      document.getElementById("bcaD1Weight").textContent = b.day1 ? `${b.day1.weight} kg` : "-";
+      document.getElementById("bcaD21Weight").textContent = b.day21 ? `${b.day21.weight} kg` : "-";
+      document.getElementById("bcaDiff").textContent = (b.day1 && b.day21) ? `${(b.day21.weight - b.day1.weight).toFixed(1)} kg` : "-";
+    }
+
+    document.getElementById("bcaForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!allBca[currentUser.phone]) allBca[currentUser.phone] = {};
+      allBca[currentUser.phone][document.getElementById("bcaStage").value] = {
+        weight: parseFloat(document.getElementById("bcaWeight").value),
+        fat: document.getElementById("bcaFat").value,
+        visceral: document.getElementById("bcaVisceral").value,
+        muscle: document.getElementById("bcaMuscle").value
+      };
+      persistAll(); syncToCloud(); renderBCA();
+      alert("BCA reading saved!");
+    });
+
+    document.getElementById("shareProgressBtn").addEventListener("click", () => {
+      const pct = calcOverallPct(currentUser.phone);
+      const b = allBca[currentUser.phone] || {};
+      const msg = `Hello Coach Sudhir Sharma,\nHWHL Progress Update:\n• Member: ${currentUser.name} (${currentUser.id})\n• Batch: ${currentUser.batch}\n• 21-Day Progress: ${pct}%\n• Day 1: ${b.day1 ? b.day1.weight + " kg" : "-"}\n• Day 21: ${b.day21 ? b.day21.weight + " kg" : "-"}`;
+      window.open(`https://wa.me/918974292804?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    // =========================================================================
+    // 7. GROUP CHAT (MEMBERS & ADMIN + PHOTOS)
+    // =========================================================================
+    const chatRoomSelect = document.getElementById("chatRoomSelect");
+    const groupChatFeed = document.getElementById("groupChatFeed");
+    const photoInput = document.getElementById("groupChatPhotoInput");
+    const photoPreviewBar = document.getElementById("photoPreviewBar");
+    const photoPreviewImg = document.getElementById("photoPreviewImg");
+    let pendingPhotoDataUrl = null;
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    photoInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        pendingPhotoDataUrl = await compressImageFile(file);
+        photoPreviewImg.src = pendingPhotoDataUrl;
+        photoPreviewBar.style.display = "flex";
+      } catch (err) {
+        alert("Could not load image. Please try another photo.");
+      }
+    });
+
+    document.getElementById("clearPhotoBtn").addEventListener("click", () => {
+      pendingPhotoDataUrl = null;
+      photoInput.value = "";
+      photoPreviewBar.style.display = "none";
+    });
+
+    function renderChatMessages(msgs) {
+      groupChatFeed.innerHTML = "";
+      (msgs || []).forEach(m => {
+        const div = document.createElement("div");
+        const isMine = currentUser && m.uid === currentUser.uid;
+        div.className = "g-msg" + (isMine ? " mine" : "") + (m.role === "admin" ? " admin-msg" : "");
+        const textHtml = m.text ? `<div>${escapeHtml(m.text)}</div>` : "";
+        const photoHtml = m.image ? `<img class="chat-photo" src="${m.image}" alt="Shared photo" />` : "";
+        div.innerHTML = `
+          <div class="g-msg-meta">${escapeHtml(m.sender)}${m.role === "admin" ? " ★ ADMIN" : ""} • ${escapeHtml(m.batch || "")}</div>
+          ${textHtml}
+          ${photoHtml}
+          <div class="g-msg-time">${escapeHtml(m.time)}</div>
+        `;
+        const imgEl = div.querySelector("img.chat-photo");
+        if (imgEl) {
+          imgEl.addEventListener("click", () => {
+            document.getElementById("lightboxImg").src = m.image;
+            document.getElementById("photoLightbox").style.display = "flex";
+          });
+        }
+        groupChatFeed.appendChild(div);
+      });
+      groupChatFeed.scrollTop = groupChatFeed.scrollHeight;
+    }
+
+    function renderGroupChat() {
+      if (!currentUser) return;
+      const room = chatRoomSelect.value;
+      document.getElementById("chatIdentityLabel").textContent = `Posting as ${currentUser.name} (${currentUser.role === "admin" ? "Admin" : currentUser.batch})`;
+      if (cloudEnabled && fbDb) {
+        if (activeChatRef) activeChatRef.off();
+        activeChatRef = fbDb.ref(`hwhl_v3/chats/${room}`).limitToLast(80);
+        activeChatRef.on("value", s => renderChatMessages(Object.values(s.val() || {})));
+      } else {
+        renderChatMessages(chatRooms[room] || []);
+      }
+    }
+
+    document.getElementById("groupChatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("groupChatInput");
+      const text = input.value.trim();
+      if ((!text && !pendingPhotoDataUrl) || !currentUser) return;
+      const room = chatRoomSelect.value;
+      const msg = {
+        uid: currentUser.uid,
+        sender: currentUser.name,
+        role: currentUser.role,
+        batch: currentUser.batch,
+        text: text || "",
+        image: pendingPhotoDataUrl || "",
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      if (cloudEnabled && fbDb) {
+        fbDb.ref(`hwhl_v3/chats/${room}`).push(msg);
+      } else {
+        if (!chatRooms[room]) chatRooms[room] = [];
+        chatRooms[room].push(msg);
+        persistAll();
+        renderChatMessages(chatRooms[room]);
+      }
+      input.value = "";
+      pendingPhotoDataUrl = null;
+      photoInput.value = "";
+      photoPreviewBar.style.display = "none";
+    });
+
+    chatRoomSelect.addEventListener("change", renderGroupChat);
+
+    document.getElementById("adminClearChatBtn").addEventListener("click", () => {
+      if (!currentUser || currentUser.role !== "admin") return;
+      const room = chatRoomSelect.value;
+      if (!confirm(`Clear all messages in ${room}?`)) return;
+      if (cloudEnabled && fbDb) fbDb.ref(`hwhl_v3/chats/${room}`).remove();
+      else { chatRooms[room] = []; persistAll(); renderChatMessages([]); }
+    });
+
+    // =========================================================================
+    // 8. ADMIN CONSOLE
+    // =========================================================================
+    function renderAdminConsole() {
+      if (!currentUser || currentUser.role !== "admin") return;
+      const users = Object.values(directory);
+      document.getElementById("admTotalCount").textContent = users.length;
+      document.getElementById("admActiveCount").textContent = users.filter(u => u.status === "active").length;
+      document.getElementById("admPendingCount").textContent = users.filter(u => u.status === "pending").length;
+
+      const tbody = document.getElementById("adminMemberTableBody");
+      tbody.innerHTML = "";
+      users.forEach(u => {
+        const pct = calcOverallPct(u.phone);
+        const tr = document.createElement("tr");
+        const statusClass = u.status === "active" ? "active-m" : u.status === "pending" ? "pending" : "blocked";
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(u.name)}</strong><br><small style="color:var(--muted)">${escapeHtml(u.id)}${u.role === "admin" ? " • ADMIN" : ""}</small></td>
+          <td>${escapeHtml(u.phone)}</td>
+          <td>${escapeHtml(u.batch)}</td>
+          <td><span class="badge ${statusClass}">${escapeHtml(u.status)}</span></td>
+          <td><strong>${pct}%</strong></td>
+          <td class="action-group">
+            ${u.role !== "admin" && u.status !== "active" ? `<button class="btn btn-sm" data-act="approve" data-phone="${u.phone}">Approve</button>` : ""}
+            ${u.role !== "admin" && u.status === "active" ? `<button class="btn btn-sm btn-amber" data-act="block" data-phone="${u.phone}">Block</button>` : ""}
+            ${u.role !== "admin" ? `<button class="btn btn-sm btn-danger" data-act="delete" data-phone="${u.phone}">Delete</button>` : `<span style="font-size:0.75rem;color:var(--muted)">Protected</span>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-act]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const phone = btn.dataset.phone;
+          const act = btn.dataset.act;
+          if (act === "approve") directory[phone].status = "active";
+          if (act === "block") directory[phone].status = "blocked";
+          if (act === "delete" && confirm(`Remove ${directory[phone].name}?`)) delete directory[phone];
+          persistAll(); syncToCloud(); renderAdminConsole();
+        });
+      });
+    }
+
+    document.getElementById("adminAddMemberForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("admNewName").value.trim();
+      const phone = normalizePhone(document.getElementById("admNewPhone").value);
+      const pin = document.getElementById("admNewPin").value.trim();
+      const batch = document.getElementById("admNewBatch").value;
+      const buddy = document.getElementById("admNewBuddy").value.trim() || "Coach Sudhir Sharma";
+      if (phone.length < 10 || !/^\d{4}$/.test(pin)) return alert("Enter valid 10-digit phone & 4-digit PIN.");
+      directory[phone] = {
+        uid: `phone_${phone}`,
+        id: `HWHL-${phone.slice(-4)}`,
+        name, phone, batch, buddy,
+        role: "member",
+        status: "active",
+        pinHash: hashPin(pin, phone)
+      };
+      persistAll(); syncToCloud(); renderAdminConsole();
+      e.target.reset();
+      alert(`${name} added and approved!`);
+    });
+
+    document.getElementById("adminPinForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newPin = document.getElementById("admChangePinInput").value.trim();
+      if (!/^\d{4}$/.test(newPin)) return alert("Enter a 4-digit PIN.");
+      directory[currentUser.phone].pinHash = hashPin(newPin, currentUser.phone);
+      currentUser.pinHash = directory[currentUser.phone].pinHash;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      persistAll(); syncToCloud();
+      e.target.reset();
+      alert("Admin PIN updated!");
+    });
+
+    // Boot
+    if (currentUser && directory[currentUser.phone] && directory[currentUser.phone].status === "active") {
+      unlockApp(directory[currentUser.phone]);
+    } else {
+      lockApp();
+    }
+  </script>
+</body>
+</html>
