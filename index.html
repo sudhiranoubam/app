@@ -968,20 +968,28 @@ if (fbDb) {
       el.style.color = isError ? "var(--danger)" : "var(--success)";
       el.textContent = msg;
     }
+function setElStyle(id, prop, value) {
+  const el = document.getElementById(id);
+  if (el) el.style[prop] = value;
+}
 
+function setElText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
     function unlockApp(user) {
       currentUser = user;
       localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-      document.getElementById("authGate").style.display = "none";
-      document.getElementById("appShell").style.display = "block";
+setElStyle("authGate", "display", "none");
+  setElStyle("appShell", "display", "block");
 
-      const isAdmin = user.role === "admin";
-      document.getElementById("navAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
-      document.getElementById("mNavAdminBtn").style.display = isAdmin ? "flex" : "none";
-      document.getElementById("adminClearChatBtn").style.display = isAdmin ? "inline-flex" : "none";
-      document.getElementById("headerUserSubtitle").textContent = `${user.name} (${isAdmin ? "ADMIN" : user.batch})`;
-
-      document.getElementById("memberPassCard").classList.toggle("is-admin", isAdmin);
+  const isAdmin = user.role === "admin";
+  setElStyle("navAdminBtn", "display", isAdmin ? "inline-flex" : "none");
+  setElStyle("mNavAdminBtn", "display", isAdmin ? "flex" : "none");
+  setElStyle("adminClearChatBtn", "display", isAdmin ? "inline-flex" : "none");
+  setElText("headerUserSubtitle", `${user.name} (${isAdmin ? "Admin" : "Member"})`);
+  const passCard = document.getElementById("memberPassCard");
+  if (passCard) passCard.classList.toggle("is-admin", isAdmin);
       document.getElementById("dashRoleLabel").textContent = isAdmin ? "HWHL Administrator" : "HWHL Approved Member";
       document.getElementById("dashName").textContent = user.name;
       document.getElementById("dashMeta").textContent = `${user.batch} • Buddy: ${user.buddy || "Coach Sudhir Sharma"}`;
