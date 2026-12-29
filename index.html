@@ -837,6 +837,25 @@ const FIREBASE_CONFIG = {
         cloudEnabled = true;
       } catch (e) { console.warn("Firebase fallback:", e); }
     }
+    const gatePill = document.getElementById("gateSyncPill");
+const appPill = document.getElementById("syncStatusPill");
+
+function setSyncUi(isOnline) {
+  cloudEnabled = isOnline;
+  [gatePill, appPill].forEach((pill) => {
+    if (!pill) return;
+    pill.textContent = isOnline ? "Cloud Ready" : "Local Mode";
+    pill.classList.toggle("offline", !isOnline);
+  });
+}
+
+if (fbDb) {
+  fbDb.ref(".info/connected").on("value", (snap) => {
+    setSyncUi(Boolean(snap.val()));
+  });
+} else {
+  setSyncUi(false);
+}
 
     // =========================================================================
     // 2. DATA STORE & HELPERS
