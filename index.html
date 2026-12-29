@@ -1002,8 +1002,7 @@ document.getElementById("memberLoginForm").addEventListener("submit", async (e) 
           }
         } catch (err) {
           console.warn("Cloud directory lookup failed:", err);
-        }
-      }
+}
       if (!rec || rec.pinHash !== hashPin(pin, phone)) {
         return showGateMessage("Invalid mobile number or 4-digit PIN.");
       }
@@ -1039,20 +1038,7 @@ document.getElementById("memberLoginForm").addEventListener("submit", async (e) 
         role: "member",
         status: "pending",
         pinHash: hashPin(pin, phone)
-      if (phone.length < 10 || !/^\d{4}$/.test(pin)) {
-        return showGateMessage("Enter a valid 10-digit mobile number and 4-digit PIN.");
-      }
-      if (directory[phone]) {
-        return showGateMessage("This mobile number is already registered. Please log in.");
-      }
-
-      directory[phone] = {
-        uid: `phone_${phone}`,
-        id: `HWHL-${phone.slice(-4)}`,
-        name, phone, batch, buddy,
-        role: "member",
-        status: "pending",
-        pinHash: hashPin(pin, phone)
+      };
       };
       persistAll();
       syncToCloud();
