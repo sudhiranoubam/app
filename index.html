@@ -1475,9 +1475,10 @@ function openInspectModal(memberId) {
 
   const phoneClean = String(m.phone || '').replace(/\D/g, '');
   const waNum = phoneClean.length === 10 ? `91${phoneClean}` : phoneClean;
-  const msg = encodeURIComponent(
-    `Namaskar ${m.name || ''}, checking in on your 21-Day HWHL Optimal Health progress (${completed}/21 days completed). How is your routine going today? — Coach Sudhir Sharma`
-  );
+const batchLabel = m.batch || 'HWHL Cohort';
+      const msg = encodeURIComponent(
+        `Good morning ${m.name || 'Friend'}, Khurumjari! Greetings from HWHL (${batchLabel}). Sharing a quick check-in on your ${completed}/21-day log (${pct}%). Any questions on your routine? — Coach Sudhir Sharma`
+      );
   document.getElementById('insWhatsApp').href = `https://wa.me/${waNum}?text=${msg}`;
 
   document.getElementById('inspectModal').style.display = 'flex';
