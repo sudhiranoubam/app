@@ -1361,7 +1361,7 @@ setElStyle("authGate", "display", "none");
           <td><span class="badge ${statusClass}">${escapeHtml(u.status)}</span></td>
           <td><strong>${pct}%</strong></td>
           <td class="action-group">
-            ${u.role !== "admin" && u.status !== "active" ? `<button class="btn btn-sm" data-act="approve" data-phone="${u.phone}">Approve</button>` : ""}
+            <button type="button" class="btn btn-sm" onclick="openInspectModal('${escapeHtml(u.id || u.phone)}')">View</button>
             ${u.role !== "admin" && u.status === "active" ? `<button class="btn btn-sm btn-amber" data-act="block" data-phone="${u.phone}">Block</button>` : ""}
             ${u.role !== "admin" ? `<button class="btn btn-sm btn-danger" data-act="delete" data-phone="${u.phone}">Delete</button>` : `<span style="font-size:0.75rem;color:var(--muted)">Protected</span>`}
           </td>
