@@ -835,6 +835,7 @@ const FIREBASE_CONFIG = {
         firebase.initializeApp(FIREBASE_CONFIG);
         fbDb = firebase.database();
         cloudEnabled = true;
+        startDirectoryListener();
       } catch (e) { console.warn("Firebase fallback:", e); }
     }
     const gatePill = document.getElementById("gateSyncPill");
@@ -929,7 +930,20 @@ if (fbDb) {
         fbDb.ref(`hwhl_v3/bca/${currentUser.phone}`).set(allBca[currentUser.phone] || {});
       }
     }
-
+function startDirectoryListener() {
+  if (!cloudEnabled || !fbDb) return;
+  fbDb.ref("hwhl_v3/directory").on("value", (snap) => {
+    const cloudDir = snap.val();
+    if (!cloudDir || typeof cloudDir !== "object") return;
+    directory = { ...directory, ...cloudDir };
+    if (typeof DIR_KEY !== "undefined") {
+      localStorage.setItem(DIR_KEY, JSON.stringify(directory));
+    }
+    if (typeof renderAdminConsole === "function") {
+      renderAdminConsole();
+    }
+  });
+}
     function getUserTracker(phone) {
       if (!allTrackers[phone]) allTrackers[phone] = {};
       return allTrackers[phone];
