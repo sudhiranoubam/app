@@ -836,6 +836,7 @@ const FIREBASE_CONFIG = {
         fbDb = firebase.database();
         cloudEnabled = true;
         startDirectoryListener();
+        startTrackerAndBcaListeners();
       } catch (e) { console.warn("Firebase fallback:", e); }
     }
     const gatePill = document.getElementById("gateSyncPill");
