@@ -1420,12 +1420,41 @@ setElStyle("authGate", "display", "none");
     } else {
       lockApp();
     }
-    function countCompletedDays(member) {
-  const t = member.tracker || member.days || member.progressLog || {};
-  if (Array.isArray(t)) return t.filter(Boolean).length;
-  return Object.values(t).filter(v => v === true || (v && v.done) || (typeof v === 'number' && v > 0)).length;
-}
+function getMemberTracker(member) {
+        if (!member) return {};
+        const inline = member.tracker || member.days || member.progressLog;
+        if (inline && typeof inline === 'object' && Object.keys(inline).length) return inline;
+        try {
+          const all = JSON.parse(localStorage.getItem('hwhl_v3_trackers') || '{}');
+          return all[member.phone] || all[member.uid] || all[member.id] || {};
+        } catch (e) {
+          return {};
+        }
+      }
 
+      function getMemberBca(member) {
+        if (!member) return null;
+        const inline = member.bca || member.healthCheck;
+        if (inline && typeof inline === 'object' && Object.keys(inline).length) return inline;
+        try {
+          const all = JSON.parse(localStorage.getItem('hwhl_v3_bca') || '{}');
+          return all[member.phone] || all[member.uid] || all[member.id] || null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function countCompletedDays(member) {
+        const t = getMemberTracker(member);
+        if (Array.isArray(t)) return t.filter(Boolean).length;
+        return Object.values(t).filter(v => {
+          if (v === true || (v && v.done) || (typeof v === 'number' && v > 0)) return true;
+          if (v && typeof v === 'object') {
+            return Object.values(v).filter(x => x === true).length >= 5;
+          }
+          return false;
+        }).length;
+      }
 function openInspectModal(memberId) {
   const rawDir = (typeof directory !== 'undefined' && directory) ? directory : {};
   const list = Array.isArray(rawDir) ? rawDir : Object.values(rawDir);
