@@ -931,6 +931,41 @@ if (fbDb) {
       }
     }
 function startDirectoryListener() {
+        if (!cloudEnabled || !fbDb) return;
+        fbDb.ref("hwhl_v3/directory").on("value", (snap) => {
+          const cloudDir = snap.val();
+          if (!cloudDir || typeof cloudDir !== "object") return;
+          directory = { ...directory, ...cloudDir };
+          if (typeof DIR_KEY !== "undefined") {
+            localStorage.setItem(DIR_KEY, JSON.stringify(directory));
+          }
+          if (typeof renderAdminConsole === "function") renderAdminConsole();
+        });
+      }
+
+      function startTrackerAndBcaListeners() {
+    if (!cloudEnabled || !fbDb) return;
+
+    fbDb.ref("hwhl_v3/trackers").on("value", (snap) => {
+      const cloudTrackers = snap.val();
+      if (!cloudTrackers || typeof cloudTrackers !== "object") return;
+      allTrackers = { ...allTrackers, ...cloudTrackers };
+      if (typeof TRACKER_KEY !== "undefined") {
+        localStorage.setItem(TRACKER_KEY, JSON.stringify(allTrackers));
+      }
+      if (typeof renderAdminConsole === "function") renderAdminConsole();
+    });
+
+    fbDb.ref("hwhl_v3/bca").on("value", (snap) => {
+      const cloudBca = snap.val();
+      if (!cloudBca || typeof cloudBca !== "object") return;
+      allBca = { ...allBca, ...cloudBca };
+      if (typeof BCA_KEY !== "undefined") {
+        localStorage.setItem(BCA_KEY, JSON.stringify(allBca));
+      }
+      if (typeof renderAdminConsole === "function") renderAdminConsole();
+    });
+}
   if (!cloudEnabled || !fbDb) return;
   fbDb.ref("hwhl_v3/directory").on("value", (snap) => {
     const cloudDir = snap.val();
