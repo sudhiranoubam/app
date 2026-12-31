@@ -1386,7 +1386,7 @@ setElStyle("authGate", "display", "none");
           <td><strong>${pct}%</strong></td>
           <td class="action-group">
             <button type="button" class="btn btn-sm" onclick="openInspectModal('${escapeHtml(u.id || u.phone)}')">View</button>
-            ${u.role !== "admin" && u.status === "active" ? `<button class="btn btn-sm btn-amber" data-act="block" data-phone="${u.phone}">Block</button>` : ""}
+${u.role !== "admin" && u.status === "pending" ? `<button type="button" class="btn btn-sm" style="background:#15803d;color:#fff;" data-act="approve" data-phone="${escapeHtml(u.phone)}">Approve</button>` : ""}${u.role !== "admin" && u.status === "active" ? `<button type="button" class="btn btn-sm btn-amber" data-act="block" data-phone="${escapeHtml(u.phone)}">Block</button>` : ""}
             ${u.role !== "admin" ? `<button class="btn btn-sm btn-danger" data-act="delete" data-phone="${u.phone}">Delete</button>` : `<span style="font-size:0.75rem;color:var(--muted)">Protected</span>`}
           </td>
         `;
