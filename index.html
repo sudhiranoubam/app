@@ -487,9 +487,13 @@
   white-space: nowrap;
 }
 .notice-marquee {
-  display: inline-block;
-  padding-left: 100%;
+  display: inline-flex;
+  width: max-content;
   animation: hwhlMarquee 52s linear infinite;
+}
+.notice-item {
+  padding-right: 48px;
+  white-space: nowrap;
 }
 .notice-strip:hover .notice-marquee {
   animation-play-state: paused;
@@ -620,7 +624,8 @@
   <span class="notice-badge">Update</span>
   <div class="notice-track">
     <div id="noticeText" class="notice-marquee">
-      Khurumjari Nungshiraba Membersing adombu HWHL Communitysida Welcome Taujari! 4:30 AM check-ins &amp; meal plates in New Batch Room • Alumni Wellness Room is open for past batches • Atoppa Khangbiningba leibiribra? Adomgi Health Buddyga tannanabagi Khudongchaba adu lauhusi.
+      <span class="notice-item">Khurumjari Nungshiraba Membersing adombu HWHL Communitysida Welcome Taujari! 4:30 AM check-ins &amp; meal plates in New Batch Room • Alumni Wellness Room is open for past batches • Need help? Reach out to your Health Buddy.</span>
+      <span class="notice-item" aria-hidden="true">Khurumjari Nungshiraba Membersing adombu HWHL Communitysida Welcome Taujari! 4:30 AM check-ins &amp; meal plates in New Batch Room • Alumni Wellness Room is open for past batches • Need help? Reach out to your Health Buddy.</span>
     </div>
   </div>
   <button type="button" id="dismissNoticeBtn" class="notice-close" aria-label="Dismiss notice">×</button>
