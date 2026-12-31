@@ -759,19 +759,33 @@
           </div>
         </div>
 
-        <div class="card">
-          <h3>Add / Pre-Approve a Member Directly</h3>
-          <form id="adminAddMemberForm">
-            <div class="form-grid">
-              <div class="field"><label>Full Name</label><input type="text" id="admNewName" required /></div>
-              <div class="field"><label>Mobile Number</label><input type="tel" id="admNewPhone" required /></div>
-              <div class="field"><label>4-Digit PIN</label><input type="text" id="admNewPin" maxlength="4" pattern="[0-9]{4}" required /></div>
-              <div class="field"><label>Batch</label><select id="admNewBatch"><option value="Batch 26">Batch 26</option><option value="Batch 25" selected>Batch 25</option><option value="Batch 24">Batch 24</option><option value="Alumni">Alumni</option></select></div>
-              <div class="field"><label>Health Buddy</label><input type="text" id="admNewBuddy" value="Coach Sudhir Sharma" /></div>
-            </div>
-            <button type="submit" class="btn">Add &amp; Approve Member</button>
-          </form>
-        </div>
+<div class="card">
+  <h3>Add / Pre-Approve a Member Directly</h3>
+  <form id="adminAddMemberForm">
+    <div class="form-grid">
+      <div class="field"><label for="admNewName">Full Name</label><input type="text" id="admNewName" required /></div>
+      <div class="field"><label for="admNewPhone">Mobile Number</label><input type="tel" id="admNewPhone" required /></div>
+      <div class="field"><label for="admNewPin">4-Digit PIN</label><input type="text" id="admNewPin" maxlength="4" pattern="[0-9]{4}" required /></div>
+      <div class="field">
+        <label for="admNewBatch">Batch</label>
+        <select id="admNewBatch">
+          <option value="Batch 26">Batch 26</option>
+          <option value="Batch 25">Batch 25</option>
+          <option value="Alumni (Batch 1-23)">Alumni (Batch 1-23)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="admNewRole">Role</label>
+        <select id="admNewRole">
+          <option value="member" selected>Member</option>
+          <option value="health_buddy">Health Buddy</option>
+        </select>
+      </div>
+      <div class="field"><label for="admNewBuddy">Health Buddy</label><input type="text" id="admNewBuddy" value="Coach Sudhir Sharma" /></div>
+    </div>
+    <button type="submit" class="btn">Add &amp; Approve Member</button>
+  </form>
+</div>
 
         <div class="card">
           <h3>Change Admin 4-Digit PIN</h3>
