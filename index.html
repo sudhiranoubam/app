@@ -652,6 +652,11 @@
             </div>
           </div>
           <div id="dayStrip" class="day-strip"></div>
+          <div id="weeklySprintBar" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px;">
+  <div class="pill" id="wk1Pill">W1 (D1–7): 0/42</div>
+  <div class="pill" id="wk2Pill">W2 (D8–14): 0/42</div>
+  <div class="pill" id="wk3Pill">W3 (D15–21): 0/42</div>
+</div>
         </div>
 
         <div class="card">
@@ -1196,7 +1201,36 @@ setElStyle("authGate", "display", "none");
     document.querySelectorAll("[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
+function computeWeeklyGamification(dailyCounts = []) {
+  const weeks = [0, 1, 2].map((w) => {
+    const slice = dailyCounts.slice(w * 7, w * 7 + 7).map((n) => Number(n) || 0);
+    const pts = slice.reduce((sum, n) => sum + n, 0);
+    const maxPts = 42;
+    const pct = Math.round((pts / maxPts) * 100);
+    const perfectDays = slice.filter((n) => n >= 6).length;
+    const cleared = pts >= 35 || perfectDays >= 5;
+    return { week: w + 1, pts, maxPts, pct, perfectDays, cleared };
+  });
 
+  const firstIncomplete = dailyCounts.findIndex((n) => (Number(n) || 0) < 6);
+  const activeWeekIndex = firstIncomplete < 0 ? 2 : Math.min(2, Math.floor(firstIncomplete / 7));
+  const currentWeek = weeks[activeWeekIndex];
+  const tripleCrown = weeks.every((w) => w.cleared);
+
+  return { weeks, currentWeek, tripleCrown };
+}
+
+function renderWeeklyGamification(dailyCounts = []) {
+  const { weeks, tripleCrown } = computeWeeklyGamification(dailyCounts);
+  const ranges = ["D1–7", "D8–14", "D15–21"];
+  weeks.forEach((w, i) => {
+    const el = document.getElementById(`wk${w.week}Pill`);
+    if (!el) return;
+    const mark = w.cleared ? " ✓" : "";
+    const crown = w.week === 3 && tripleCrown ? " 👑" : "";
+    el.textContent = `W${w.week} (${ranges[i]}): ${w.pts}/${w.maxPts}${mark}${crown}`;
+  });
+}
     // =========================================================================
     // 5. 21-DAY TRACKER, HEALTH CHECK & PRAKRITI
     // =========================================================================
@@ -1215,7 +1249,13 @@ setElStyle("authGate", "display", "none");
         btn.addEventListener("click", () => { currentDay = d; renderTracker(); });
         strip.appendChild(btn);
       }
-
+const dailyCounts = [];
+  for (let d = 1; d <= 21; d++) {
+    const dd = tr[d] || {};
+    const done = HABITS.filter(h => dd[h.id]).length;
+    dailyCounts.push(done);
+  }
+  renderWeeklyGamification(dailyCounts);
       const dayData = tr[currentDay] || {};
       const dayDone = HABITS.filter(h => dayData[h.id]).length;
       const dayPct = Math.round((dayDone / HABITS.length) * 100);
