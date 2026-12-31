@@ -1479,7 +1479,17 @@ const dailyCounts = [];
       if (cloudEnabled && fbDb) fbDb.ref(`hwhl_v3/chats/${room}`).remove();
       else { chatRooms[room] = []; persistAll(); renderChatMessages([]); }
     });
-
+function getMemberSprintSummary(trackerObj = {}) {
+  const counts = Array.from({ length: 21 }, (_, idx) => {
+    const dd = trackerObj[idx + 1] || {};
+    return Array.isArray(HABITS) ? HABITS.filter((h) => dd[h.id]).length : 0;
+  });
+  const { weeks, tripleCrown } = computeWeeklyGamification(counts);
+  const text = weeks
+    .map((w) => `W${w.week} ${w.pts}/42${w.cleared ? "✓" : ""}`)
+    .join(" · ");
+  return { counts, weeks, tripleCrown, text: tripleCrown ? `${text} 👑` : text };
+}
     // =========================================================================
     // 8. ADMIN CONSOLE
     // =========================================================================
