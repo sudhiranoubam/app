@@ -462,6 +462,58 @@
       .mobile-nav { display: block; }
       .progress-grid, .dosha-cards { grid-template-columns: 1fr; }
     }
+    .notice-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #fef3c7;
+  color: #78350f;
+  border-bottom: 1px solid #fde68a;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.notice-badge {
+  background: #b45309;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+.notice-track {
+  overflow: hidden;
+  flex: 1;
+  white-space: nowrap;
+}
+.notice-marquee {
+  display: inline-block;
+  padding-left: 100%;
+  animation: hwhlMarquee 22s linear infinite;
+}
+.notice-strip:hover .notice-marquee {
+  animation-play-state: paused;
+}
+.notice-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.15rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+@keyframes hwhlMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-200%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice-marquee {
+    animation: none;
+    padding-left: 0;
+    white-space: normal;
+  }
+}
   </style>
 </head>
 <body>
@@ -564,7 +616,15 @@
         </nav>
       </div>
     </header>
-
+<div id="noticeStrip" class="notice-strip" role="region" aria-label="Announcements">
+  <span class="notice-badge">Update</span>
+  <div class="notice-track">
+    <div id="noticeText" class="notice-marquee">
+      Welcome to HWHL Batch 26! 4:30 AM check-ins &amp; meal plates in New Batch Room • Alumni Wellness Room is open for past batches • Need help? Reach out to your Health Buddy.
+    </div>
+  </div>
+  <button type="button" id="dismissNoticeBtn" class="notice-close" aria-label="Dismiss notice">×</button>
+</div>
     <main>
       <!-- TAB 1: 21-DAY TRACKER -->
       <section id="tracker" class="tab-panel active">
