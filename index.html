@@ -2085,9 +2085,10 @@ async function sendAdminFeedbackReply(memberId, ticketId) {
       "Manipuri:\n" +
       "• Coach Sudhir Sharma-ga tannanaba mathakki WhatsApp link-ta click toubiyu (wa.me/918974292804).",
     fallback:
-      "I didn't fully catch that. Try tapping a quick button below, or message Coach Sudhir Sharma on WhatsApp (wa.me/918974292804).\n\n" +
+      "I don't have that answer yet.\n" +
+      "Opening 'My Profile' → 'Private Feedback & Complaints' so Coach Sudhir Sharma can reply directly.\n\n" +
       "Manipuri:\n" +
-      "• Wahang adu eina fajana khangde. Makhagi button-singda click toubiyu nattraga Coach Sudhir Sharma-da WhatsApp toubiyu."
+      "• Wahang asigi paokhum eina leite. 'My Profile'-gi 'Private Feedback & Complaints'-ta changlaga Coach Sudhir Sharma-da thabiyu."
   };
 
   function addMsg(text, who) {
@@ -2134,14 +2135,48 @@ async function sendAdminFeedbackReply(memberId, ticketId) {
     addMsg(chip.textContent, "user");
     addMsg(REPLIES[key] || REPLIES.fallback, "bot");
   });
+let autoJumpTimer = null;
 
+  function jumpToPrivateFeedback(prefillText) {
+    clearTimeout(autoJumpTimer);
+    panel.style.display = "none";
+
+    const profileTab = Array.from(document.querySelectorAll("button, a, [role='tab']"))
+      .find((el) => /my profile/i.test(el.textContent || ""));
+    if (profileTab) profileTab.click();
+
+    setTimeout(() => {
+      const formEl = document.getElementById("memberFeedbackForm") || document.querySelector("[id*='Feedback']");
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        const msgBox = formEl.querySelector("textarea") || formEl.querySelector("input, textarea");
+        if (msgBox) {
+          if (prefillText && !msgBox.value.trim()) {
+            msgBox.value = `Chatbot question: ${prefillText}`;
+          }
+          msgBox.focus();
+        }
+      }
+    }, 300);
+  }
+
+  function handleBotResponse(userText) {
+    const answer = replyFor(userText);
+    addMsg(answer, "bot");
+
+    if (answer === REPLIES.fallback) {
+      addMsg("Jumping to Private Feedback & Complaints in 2.5 seconds...", "bot");
+      clearTimeout(autoJumpTimer);
+      autoJumpTimer = setTimeout(() => jumpToPrivateFeedback(userText), 2500);
+    }
+  }
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const val = input.value.trim();
     if (!val) return;
     addMsg(val, "user");
     input.value = "";
-    addMsg(replyFor(val), "bot");
+handleBotResponse(val);
   });
 
   document.addEventListener("click", () => setTimeout(syncVisibility, 120));
