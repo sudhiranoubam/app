@@ -1936,7 +1936,221 @@ async function sendAdminFeedbackReply(memberId, ticketId) {
   setTimeout(syncAdminProfileFeedbackVisibility, 300);
 })();
 </script>
-<!-- Member Inspect Modal (Admin Only) -->
+<!-- HWHL Bilingual Wellness Chatbot (English + Manipuri) -->
+<style>
+  #hwhlBotBtn {
+    position: fixed; right: 18px; bottom: 82px; z-index: 9990;
+    background: #0f766e; color: #fff; border: none; border-radius: 999px;
+    padding: 12px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.35);
+    display: none; align-items: center; gap: 8px;
+  }
+  #hwhlBotBtn:hover { background: #115e59; }
+  #hwhlBotPanel {
+    position: fixed; right: 16px; bottom: 136px; z-index: 9991;
+    width: min(350px, calc(100vw - 32px)); max-height: 70vh;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+    display: none; flex-direction: column; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .hwhl-bot-head {
+    background: #0f766e; color: #fff; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .hwhl-bot-head small { display: block; font-size: 11px; opacity: 0.9; font-weight: 400; }
+  .hwhl-bot-close {
+    background: rgba(255,255,255,0.2); border: none; color: #fff;
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px;
+  }
+  #hwhlBotMsgs {
+    padding: 12px; overflow-y: auto; flex: 1; background: #f8fafc;
+    display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45;
+  }
+  .hwhl-msg-bot, .hwhl-msg-user {
+    padding: 9px 11px; border-radius: 12px; max-width: 88%; white-space: pre-line;
+  }
+  .hwhl-msg-bot { background: #fff; border: 1px solid #e2e8f0; color: #0f172a; align-self: flex-start; }
+  .hwhl-msg-user { background: #0f766e; color: #fff; align-self: flex-end; }
+  .hwhl-bot-chips {
+    padding: 8px 10px; background: #fff; border-top: 1px solid #e2e8f0;
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .hwhl-chip {
+    background: #ccfbf1; color: #115e59; border: 1px solid #99f6e4;
+    border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .hwhl-chip:hover { background: #99f6e4; }
+  .hwhl-bot-form {
+    display: flex; gap: 6px; padding: 8px 10px; background: #fff; border-top: 1px solid #e2e8f0;
+  }
+  #hwhlBotInput {
+    flex: 1; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; font-size: 13px; outline: none;
+  }
+  #hwhlBotSend {
+    background: #0f766e; color: #fff; border: none; border-radius: 10px;
+    padding: 0 13px; font-weight: 600; cursor: pointer;
+  }
+</style>
+
+<button id="hwhlBotBtn" type="button" aria-label="Open HWHL Assistant">
+  💬 HWHL Help
+</button>
+
+<div id="hwhlBotPanel" role="dialog" aria-label="HWHL Wellness Assistant">
+  <div class="hwhl-bot-head">
+    <div>
+      <strong>HWHL Wellness Assistant</strong>
+      <small>English + Manipuri • Coach Sudhir Sharma</small>
+    </div>
+    <button class="hwhl-bot-close" id="hwhlBotClose" type="button">&times;</button>
+  </div>
+  <div id="hwhlBotMsgs"></div>
+  <div class="hwhl-bot-chips" id="hwhlBotChips">
+    <button class="hwhl-chip" type="button" data-q="day1">Day 1 / Batch 26</button>
+    <button class="hwhl-chip" type="button" data-q="timing">4:30 AM Timing</button>
+    <button class="hwhl-chip" type="button" data-q="plate">Meal Plate (25/25/50)</button>
+    <button class="hwhl-chip" type="button" data-q="prakriti">Prakriti Check</button>
+    <button class="hwhl-chip" type="button" data-q="feedback">Complaint / Feedback</button>
+    <button class="hwhl-chip" type="button" data-q="coach">Talk to Coach</button>
+  </div>
+  <form class="hwhl-bot-form" id="hwhlBotForm">
+    <input id="hwhlBotInput" type="text" placeholder="Ask in English or Manipuri..." autocomplete="off" />
+    <button id="hwhlBotSend" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  const btn = document.getElementById("hwhlBotBtn");
+  const panel = document.getElementById("hwhlBotPanel");
+  const closeBtn = document.getElementById("hwhlBotClose");
+  const msgs = document.getElementById("hwhlBotMsgs");
+  const form = document.getElementById("hwhlBotForm");
+  const input = document.getElementById("hwhlBotInput");
+  const chips = document.getElementById("hwhlBotChips");
+  let greeted = false;
+
+  const REPLIES = {
+    welcome:
+      "Khurumjari! Welcome to 21-Day HWHL Optimal Health.\n" +
+      "Adomna karigumba wahang leirabadi makhagi button-da click toubiyu nattraga ibiyu (English / Manipuri).\n\n" +
+      "Tap a quick topic below or type your question!",
+    day1:
+      "📅 Batch 26 & Day 1 Checklist:\n" +
+      "• Batch 26 starts: January 2, 2027.\n" +
+      "• Log your Day 1 BCA / weight in 'My Profile'.\n" +
+      "• Tick your daily habits in '21-Day Tracker'.\n\n" +
+      "Manipuri:\n" +
+      "• Batch 26 asi January 2, 2027 dagi houragani.\n" +
+      "• 'My Profile'-da Day 1 gi weight/BCA record toubiyu.\n" +
+      "• '21-Day Tracker'-da nungtigi habit tick toubiyu.",
+    timing:
+      "⏰ Daily Morning Session:\n" +
+      "• Check-in starts at 4:30 AM (Zoom).\n" +
+      "• Includes meditation, guided exercise, breathwork & mindful eating talk.\n\n" +
+      "Manipuri:\n" +
+      "• Nungtigi ayukki 4:30 AM da Zoom session houragani.\n" +
+      "• Meditation, exercise, breathwork amadi chaba thakbagi health talk yaogani.",
+    plate:
+      "🍽️ Balanced Meal Plate (25 / 25 / 50):\n" +
+      "• 50% Vegetables & Fruits (fiber & vitamins)\n" +
+      "• 25% Protein (dal, sprouts, hawaijar, eggs/fish, All Plant Protein)\n" +
+      "• 25% Whole Carbs (rice / chak-hao / millet) + healthy fats\n" +
+      "Share your meal photo in the Group Chat room!\n\n" +
+      "Manipuri:\n" +
+      "• 50% enga-nafi amadi hei-ra\n" +
+      "• 25% protein (hawai, hawaijar, nga/yerum, All Plant Protein)\n" +
+      "• 25% chak (chak-hao / cheng) — adomgi plate photo Group Chat-ta share toubiyu.",
+    prakriti:
+      "🌿 Ayurvedic Prakriti (Vata, Pitta, Kapha):\n" +
+      "Open the 'Prakriti' tab in the menu to check your body-mind constitution and simple daily habits.\n\n" +
+      "Manipuri:\n" +
+      "• Menu-da leiba 'Prakriti' tab-da changbiyu. Adomgi hakchangi prakriti (Vata, Pitta, Kapha) amadi habit khangba ngamgani.",
+    feedback:
+      "🔒 Private Feedback & Complaints:\n" +
+      "• Members: Open 'My Profile' → scroll to 'Private Feedback & Complaints' → send privately to Coach Sudhir Sharma.\n" +
+      "• Admin: Open 'Admin Console' → 'Member Feedback & Complaints Queue' to reply.\n\n" +
+      "Manipuri:\n" +
+      "• Member-singgi: 'My Profile'-da changlaga 'Private Feedback & Complaints'-ta thabiyu. Coach Sudhir Sharma (Admin)-ta ngakpa uba fangani.",
+    medical:
+      "⚠️ Health / Medical Safety Note:\n" +
+      "I cannot give medical diagnoses or medicine advice. For symptoms, pain, or prescriptions, please consult a qualified doctor or message Coach Sudhir Sharma directly for guidance.\n\n" +
+      "Manipuri:\n" +
+      "• Eina layengba nattraga hidak-langthakki advice piba ngamde. Karigumba ana-layeng leirabadi doctor-da yengbiyu nattraga Coach Sudhir Sharma-da paotak loubiyu.",
+    coach:
+      "🤝 Connect with Coach Sudhir Sharma:\n" +
+      "• WhatsApp: https://wa.me/918974292804?text=Khurumjari%20Coach%20Sudhir%2C%20I%20have%20a%20question%20from%20app.coachsudhir.in\n" +
+      "• Or submit a private ticket in 'My Profile'.\n\n" +
+      "Manipuri:\n" +
+      "• Coach Sudhir Sharma-ga tannanaba mathakki WhatsApp link-ta click toubiyu (wa.me/918974292804).",
+    fallback:
+      "I didn't fully catch that. Try tapping a quick button below, or message Coach Sudhir Sharma on WhatsApp (wa.me/918974292804).\n\n" +
+      "Manipuri:\n" +
+      "• Wahang adu eina fajana khangde. Makhagi button-singda click toubiyu nattraga Coach Sudhir Sharma-da WhatsApp toubiyu."
+  };
+
+  function addMsg(text, who) {
+    const div = document.createElement("div");
+    div.className = who === "user" ? "hwhl-msg-user" : "hwhl-msg-bot";
+    div.textContent = text;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function replyFor(raw) {
+    const q = String(raw || "").toLowerCase();
+    if (/pain|fever|bp|sugar|diabetes|thyroid|tablet|medicine|doctor|sick|ana|hidak|layeng/.test(q)) return REPLIES.medical;
+    if (/batch|day\s*1|start|join|houragani|26/.test(q)) return REPLIES.day1;
+    if (/time|timing|zoom|4:30|4\.30|morning|ayuk|meditat|exercise/.test(q)) return REPLIES.timing;
+    if (/plate|meal|diet|food|protein|carb|veg|fruit|chak|chaba|nutrition|25\/25/.test(q)) return REPLIES.plate;
+    if (/prakriti|dosha|vata|pitta|kapha|ayurved/.test(q)) return REPLIES.prakriti;
+    if (/feedback|complain|ticket|issue|problem|private|reply|report/.test(q)) return REPLIES.feedback;
+    if (/coach|sudhir|admin|whatsapp|contact|phone|call|help|buddy/.test(q)) return REPLIES.coach;
+    return REPLIES.fallback;
+  }
+
+  function syncVisibility() {
+    const shell = document.getElementById("appShell");
+    const loggedIn = shell && getComputedStyle(shell).display !== "none";
+    btn.style.display = loggedIn ? "flex" : "none";
+    if (!loggedIn) panel.style.display = "none";
+  }
+
+  btn.addEventListener("click", () => {
+    const open = panel.style.display === "flex";
+    panel.style.display = open ? "none" : "flex";
+    if (!open && !greeted) {
+      addMsg(REPLIES.welcome, "bot");
+      greeted = true;
+    }
+  });
+  closeBtn.addEventListener("click", () => { panel.style.display = "none"; });
+
+  chips.addEventListener("click", (e) => {
+    const chip = e.target.closest(".hwhl-chip");
+    if (!chip) return;
+    const key = chip.getAttribute("data-q");
+    addMsg(chip.textContent, "user");
+    addMsg(REPLIES[key] || REPLIES.fallback, "bot");
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if (!val) return;
+    addMsg(val, "user");
+    input.value = "";
+    addMsg(replyFor(val), "bot");
+  });
+
+  document.addEventListener("click", () => setTimeout(syncVisibility, 120));
+  const obs = new MutationObserver(syncVisibility);
+  obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+  setTimeout(syncVisibility, 400);
+})();
+</script>
+  <!-- Member Inspect Modal (Admin Only) -->
 <div id="inspectModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#fff; width:100%; max-width:560px; max-height:88vh; overflow-y:auto; border-radius:14px; padding:20px; box-shadow:0 12px 32px rgba(0,0,0,0.25); font-family:system-ui,-apple-system,sans-serif;">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid #e5e7eb; padding-bottom:12px; margin-bottom:14px;">
