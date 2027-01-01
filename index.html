@@ -1714,8 +1714,8 @@ const batchLabel = m.batch || 'HWHL Cohort';
 function closeInspectModal() {
   document.getElementById('inspectModal').style.display = 'none';
 }
-let memberFbRef = null;
-let adminFbRef = null;
+var memberFbRef = null;
+var adminFbRef = null;
 
 function getFeedbackDb() {
   if (typeof fbDb !== "undefined" && fbDb) return fbDb;
