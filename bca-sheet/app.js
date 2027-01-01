@@ -795,4 +795,4 @@ window.addEventListener('message', (event) => {
       window.print();
     }
   });
-
+})();
