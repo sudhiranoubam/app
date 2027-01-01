@@ -335,10 +335,12 @@
     if (!base.isValid) return null;
 
     // 1 kg body weight change ~ 7700 kcal cumulative delta
-    const actualDeltaPerDay = base.targetCalories - base.tdee;
-    const expectedWeightChangeKg = (actualDeltaPerDay * 21) / 7700;
-    const projectedWeightKg = round(Math.max(base.weightKg + expectedWeightChangeKg, 35), 1);
+const goalType = String(input.goal || input.goalType || input.mode || '').toLowerCase();
+const isGain = goalType.includes('gain') || goalType.includes('bulk') || goalType.includes('surplus');
+const isLoss = goalType.includes('loss') || goalType.includes('cut') || goalType.includes('deficit');
 
+const expectedWeightChangeKg = isGain ? 1.5 : isLoss ? -3.0 : 0;
+const projectedWeightKg = round(Math.max(base.weightKg + expectedWeightChangeKg, 35), 1);
     const heightM = base.heightCm / 100;
     const projectedBmi = heightM > 0 ? round(projectedWeightKg / (heightM * heightM), 1) : null;
 
