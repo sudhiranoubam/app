@@ -1896,6 +1896,46 @@ async function sendAdminFeedbackReply(memberId, ticketId) {
   }
 }
   </script>
+  <script>
+(function () {
+  function isAdminSession() {
+    return Boolean(
+      window.isCurrentAdmin ||
+      (window.currentUser && (window.currentUser.role === "admin" || window.currentUser.id === "HWHL-ADMIN"))
+    );
+  }
+
+  function syncAdminProfileFeedbackVisibility() {
+    const hide = isAdminSession();
+    ["memberFeedbackForm", "memberFeedbackList"].forEach((id) => {
+      const el = document.getElementById(id);
+      const card = el ? (el.closest(".card, section, [class*='card']") || el) : null;
+      if (card) card.style.display = hide ? "none" : "";
+    });
+    if (hide && typeof memberFbRef !== "undefined" && memberFbRef) {
+      try { memberFbRef.off(); } catch (_) {}
+      memberFbRef = null;
+    }
+  }
+
+  if (typeof window.startMemberFeedbackListener === "function") {
+    const origStartMemberFb = window.startMemberFeedbackListener;
+    window.startMemberFeedbackListener = function (...args) {
+      if (isAdminSession()) {
+        syncAdminProfileFeedbackVisibility();
+        return;
+      }
+      return origStartMemberFb.apply(this, args);
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", syncAdminProfileFeedbackVisibility);
+  document.addEventListener("click", () => setTimeout(syncAdminProfileFeedbackVisibility, 60));
+  const fbObserver = new MutationObserver(syncAdminProfileFeedbackVisibility);
+  fbObserver.observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(syncAdminProfileFeedbackVisibility, 300);
+})();
+</script>
 <!-- Member Inspect Modal (Admin Only) -->
 <div id="inspectModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#fff; width:100%; max-width:560px; max-height:88vh; overflow-y:auto; border-radius:14px; padding:20px; box-shadow:0 12px 32px rgba(0,0,0,0.25); font-family:system-ui,-apple-system,sans-serif;">
