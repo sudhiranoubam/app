@@ -105,7 +105,7 @@
       label: 'Obese Class II',
       rangeLabel: '≥ 30.0',
       min: 30.0,
-      max: Infinity,
+      max: null,
       tone: 'high',
       summary: 'Very high clinical obesity classification',
     },
