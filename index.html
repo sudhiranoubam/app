@@ -1714,8 +1714,16 @@ const batchLabel = m.batch || 'HWHL Cohort';
 function closeInspectModal() {
   document.getElementById('inspectModal').style.display = 'none';
 }
-    let memberFbRef = null;
+let memberFbRef = null;
 let adminFbRef = null;
+
+function getFeedbackDb() {
+  if (typeof fbDb !== "undefined" && fbDb) return fbDb;
+  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+    return firebase.database();
+  }
+  return null;
+}
 
 function escHtml(str = "") {
   return String(str).replace(/[&<>"']/g, (m) => ({
@@ -1734,21 +1742,40 @@ function initFeedbackModule() {
     form.dataset.bound = "1";
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser || !currentUser.id) return;
+      const dbRef = getFeedbackDb();
+      if (!dbRef || (typeof cloudEnabled !== "undefined" && !cloudEnabled)) {
+        alert("Cloud database is not connected yet. Please refresh and try again.");
+        return;
+      }
+      if (!currentUser || !currentUser.id) {
+        alert("Session missing. Please sign out and sign in again.");
+        return;
+      }
 
-      const ticketRef = db.ref(`hwhl_v3/feedback/${currentUser.id}`).push();
-      await ticketRef.set({
-        memberId: currentUser.id,
-        memberName: currentUser.name || "Member",
-        batch: currentUser.batch || "",
-        category: document.getElementById("fbCategory").value,
-        subject: document.getElementById("fbSubject").value.trim(),
-        message: document.getElementById("fbMessage").value.trim(),
-        status: "Open",
-        createdAt: Date.now(),
-        replies: {}
-      });
-      form.reset();
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        const ticketRef = dbRef.ref(`hwhl_v3/feedback/${currentUser.id}`).push();
+        await ticketRef.set({
+          memberId: currentUser.id,
+          memberName: currentUser.name || "Member",
+          batch: currentUser.batch || "",
+          category: document.getElementById("fbCategory").value,
+          subject: document.getElementById("fbSubject").value.trim(),
+          message: document.getElementById("fbMessage").value.trim(),
+          status: "Open",
+          createdAt: Date.now(),
+          replies: {}
+        });
+        form.reset();
+        alert("Sent privately to Coach Sudhir Sharma.");
+      } catch (err) {
+        console.error("Feedback submit failed:", err);
+        alert("Could not send message: " + (err && err.message ? err.message : "Permission denied or network error."));
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
   }
 
@@ -1764,10 +1791,11 @@ function initFeedbackModule() {
 
 function startMemberFeedbackListener() {
   if (memberFbRef) { memberFbRef.off(); memberFbRef = null; }
+  const dbRef = getFeedbackDb();
   const listEl = document.getElementById("memberFeedbackList");
-  if (!listEl || !currentUser || !currentUser.id) return;
+  if (!dbRef || !listEl || !currentUser || !currentUser.id) return;
 
-  memberFbRef = db.ref(`hwhl_v3/feedback/${currentUser.id}`);
+  memberFbRef = dbRef.ref(`hwhl_v3/feedback/${currentUser.id}`);
   memberFbRef.on("value", (snap) => {
     const tickets = snap.val() || {};
     const rows = Object.entries(tickets)
@@ -1788,6 +1816,8 @@ function startMemberFeedbackListener() {
         </div>
       `;
     }).join("") : `<p style="color:var(--muted);">No feedback submitted yet.</p>`;
+  }, (err) => {
+    console.error("Member feedback listener error:", err);
   });
 }
 
@@ -1804,8 +1834,11 @@ function startAdminFeedbackListener() {
   }
   cardEl.style.display = "block";
 
+  const dbRef = getFeedbackDb();
+  if (!dbRef) return;
+
   const filterVal = document.getElementById("adminFbFilter")?.value || "all";
-  adminFbRef = db.ref("hwhl_v3/feedback");
+  adminFbRef = dbRef.ref("hwhl_v3/feedback");
   adminFbRef.on("value", (snap) => {
     const byMember = snap.val() || {};
     const items = [];
@@ -1833,23 +1866,34 @@ function startAdminFeedbackListener() {
         </div>
       `;
     }).join("") : `<p style="color:var(--muted);">No tickets in this filter.</p>`;
+  }, (err) => {
+    console.error("Admin feedback listener error:", err);
+    listEl.innerHTML = `<p style="color:#b91c1c;">Could not load feedback queue (${escHtml(err.message || "permission denied")}).</p>`;
   });
 }
 
 async function sendAdminFeedbackReply(memberId, ticketId) {
   if (!window.isCurrentAdmin) return;
+  const dbRef = getFeedbackDb();
+  if (!dbRef) return;
+
   const input = document.getElementById(`reply_${memberId}_${ticketId}`);
   const text = input?.value.trim();
   if (!text) return;
 
-  const base = `hwhl_v3/feedback/${memberId}/${ticketId}`;
-  await db.ref(`${base}/replies`).push({
-    sender: "Coach Sudhir Sharma",
-    text,
-    sentAt: Date.now()
-  });
-  await db.ref(`${base}/status`).set("Replied");
-  input.value = "";
+  try {
+    const base = `hwhl_v3/feedback/${memberId}/${ticketId}`;
+    await dbRef.ref(`${base}/replies`).push({
+      sender: "Coach Sudhir Sharma",
+      text,
+      sentAt: Date.now()
+    });
+    await dbRef.ref(`${base}/status`).set("Replied");
+    input.value = "";
+  } catch (err) {
+    console.error("Admin reply failed:", err);
+    alert("Could not send reply: " + (err && err.message ? err.message : "Permission denied."));
+  }
 }
   </script>
 <!-- Member Inspect Modal (Admin Only) -->
