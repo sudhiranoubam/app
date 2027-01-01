@@ -718,7 +718,6 @@
   updateGhostUnits();
   bindEvents();
   render();
-})();
 window.addEventListener('message', (event) => {
     const allowedOrigins = [
       window.location.origin,
@@ -796,3 +795,4 @@ window.addEventListener('message', (event) => {
       window.print();
     }
   });
+
