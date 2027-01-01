@@ -719,3 +719,80 @@
   bindEvents();
   render();
 })();
+window.addEventListener('message', (event) => {
+    const allowedOrigins = [
+      window.location.origin,
+      'https://app.coachsudhir.in',
+      'https://coachsudhir.in'
+    ];
+    if (!allowedOrigins.includes(event.origin)) return;
+
+    const data = event.data || {};
+    if (data.source !== 'hwhl-admin-console') return;
+
+    if (data.type === 'LOAD_MEMBER' && data.member) {
+      const m = data.member;
+      if (el.clientName) el.clientName.value = m.name || '';
+      if (el.batchNumber) el.batchNumber.value = m.batch || m.batchNumber || 'Batch 26';
+      if (el.healthBuddy) el.healthBuddy.value = m.healthBuddy || m.buddyName || '';
+      if (el.clientWhatsapp) el.clientWhatsapp.value = m.whatsapp || m.phone || '';
+      if (el.clientEmail) el.clientEmail.value = m.email || '';
+      if (el.clientAddress) el.clientAddress.value = m.address || '';
+
+      const s = data.savedSheet;
+      if (s) {
+        if (s.unit && s.unit !== state.unit) switchUnit(s.unit);
+        if (s.sex && s.sex !== state.sex) switchSex(s.sex);
+        if (s.bfMethod && s.bfMethod !== state.bfMethod) switchBfMethod(s.bfMethod);
+        if (s.assessmentDate && el.assessmentDate) el.assessmentDate.value = s.assessmentDate;
+        if (s.age && el.age) el.age.value = s.age;
+        if (s.weightKg && el.weight) {
+          el.weight.value = state.unit === 'imperial' ? Calc.round(Calc.kgToLbs(s.weightKg), 1) : s.weightKg;
+        }
+        if (s.heightCm && el.heightCm) el.heightCm.value = s.heightCm;
+        if (s.waistCm && el.waist) el.waist.value = s.waistCm;
+        if (s.hipCm && el.hip) el.hip.value = s.hipCm;
+        if (s.neckCm && el.neck) el.neck.value = s.neckCm;
+        if (s.visceralFat && el.visceralFat) el.visceralFat.value = s.visceralFat;
+        if (s.skeletalMuscle && el.skeletalMuscle) el.skeletalMuscle.value = s.skeletalMuscle;
+        if (s.bodyAge && el.bodyAge) el.bodyAge.value = s.bodyAge;
+        if (s.pulseRate && el.pulseRate) el.pulseRate.value = s.pulseRate;
+        if (s.bloodPressure && el.bloodPressure) el.bloodPressure.value = s.bloodPressure;
+        if (s.medicalIssue && el.medicalIssue) el.medicalIssue.value = s.medicalIssue;
+        if (s.activityId && el.activityLevel) el.activityLevel.value = s.activityId;
+        if (s.goalId && el.goalSelect) el.goalSelect.value = s.goalId;
+      }
+      render();
+    } else if (data.type === 'REQUEST_SAVE') {
+      const metric = readInputsInMetric();
+      window.parent.postMessage({
+        source: 'hwhl-bca-sheet',
+        type: 'SAVE_PAYLOAD',
+        memberId: data.memberId,
+        sheet: {
+          unit: state.unit,
+          sex: state.sex,
+          bfMethod: state.bfMethod,
+          assessmentDate: el.assessmentDate ? el.assessmentDate.value : '',
+          age: metric.age,
+          weightKg: metric.weightKg,
+          heightCm: metric.heightCm,
+          waistCm: metric.waistCm,
+          hipCm: metric.hipCm,
+          neckCm: metric.neckCm,
+          visceralFat: el.visceralFat ? parseFloat(el.visceralFat.value) || null : null,
+          skeletalMuscle: el.skeletalMuscle ? parseFloat(el.skeletalMuscle.value) || null : null,
+          bodyAge: el.bodyAge ? parseFloat(el.bodyAge.value) || null : null,
+          pulseRate: el.pulseRate ? parseFloat(el.pulseRate.value) || null : null,
+          bloodPressure: el.bloodPressure ? el.bloodPressure.value.trim() : '',
+          medicalIssue: el.medicalIssue ? el.medicalIssue.value.trim() : '',
+          activityId: metric.activityId,
+          goalId: metric.goalId,
+          summaryText: buildPlainTextSummary(),
+          assessment: latestAssessment
+        }
+      }, event.origin);
+    } else if (data.type === 'PRINT_SHEET') {
+      window.print();
+    }
+  });
