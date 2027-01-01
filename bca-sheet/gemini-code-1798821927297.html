@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Health Data &amp; Asia-Pacific BMI Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar (hidden on print) -->
+    <header class="topbar no-print">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1" />
+            <path d="M9 12h6" />
+            <path d="M9 16h4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Personal Health Data &amp; Asia-Pacific BMI Calculator</h1>
+          <p class="brand-subtitle">21-Day Intervention Tracking Sheet · Mifflin-St Jeor · Printable Summary Card</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-sample" class="btn btn-secondary" title="Load sample client profile">
+          Load Sample
+        </button>
+        <button type="button" id="btn-reset" class="btn btn-ghost" title="Clear all inputs">
+          Reset
+        </button>
+        <button type="button" id="btn-copy" class="btn btn-secondary">
+          Copy Text
+        </button>
+        <button type="button" id="btn-print" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          Print Tracking Card
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Column: Clinical Input Form (hidden on print) -->
+      <section class="input-panel no-print" aria-label="Client Assessment Inputs">
+        <form id="assessment-form">
+          <!-- Group 1: Client & Program Details -->
+          <div class="panel-group">
+            <div class="panel-group-header">
+              <h2>Client &amp; Program Details</h2>
+              <div class="segmented" role="group" aria-label="Unit System">
+                <button type="button" class="seg-btn active" data-unit="metric" id="unit-metric">Metric</button>
+                <button type="button" class="seg-btn" data-unit="imperial" id="unit-imperial">Imperial</button>
+              </div>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Client Name</span>
+                <input type="text" id="client-name" placeholder="Full name" autocomplete="off" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Pre-Intervention Date</span>
+                <input type="date" id="assessment-date" required />
+              </label>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Date of Birth</span>
+                <input type="date" id="client-dob" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Batch Number</span>
+                <input type="text" id="batch-number" placeholder="MN..." autocomplete="off" required />
+              </label>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Health Buddy Name</span>
+                <input type="text" id="health-buddy" placeholder="Coach / Buddy name" autocomplete="off" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Clinic / Program Title</span>
+                <input type="text" id="clinic-name" placeholder="Program header" autocomplete="off" required />
+              </label>
+            </div>
+
+            <details class="sub-details" open>
+              <summary>Contact Details (WhatsApp, Email, Address)</summary>
+              <div class="sub-details-body">
+                <div class="field-grid two-col">
+                  <label class="field">
+                    <span class="field-label">WhatsApp No.</span>
+                    <input type="tel" id="client-whatsapp" placeholder="+91 ..." autocomplete="off" required />
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Email</span>
+                    <input type="email" id="client-email" placeholder="client@example.com" autocomplete="off" required />
+                  </label>
+                </div>
+                <label class="field">
+                  <span class="field-label">Address</span>
+                  <input type="text" id="client-address" placeholder="City / Street address" autocomplete="off" required />
+                </label>
+              </div>
+            </details>
+          </div>
+
+          <!-- Group 2: Anthropometrics & Body Composition -->
+          <div class="panel-group">
+            <div class="panel-group-header">
+              <h2>Anthropometrics &amp; Body Composition</h2>
+              <div class="segmented" role="group" aria-label="Gender">
+                <button type="button" class="seg-btn active" data-sex="male" id="sex-male">Male (M)</button>
+                <button type="button" class="seg-btn" data-sex="female" id="sex-female">Female (F)</button>
+              </div>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Age <span class="unit-tag">yrs</span></span>
+                <input type="number" id="age" min="15" max="110" step="1" value="32" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Weight <span class="unit-tag" id="weight-unit-label">kg</span></span>
+                <input type="number" id="weight" min="25" max="350" step="0.1" value="72" required />
+              </label>
+            </div>
+
+            <div id="height-metric-wrap">
+              <label class="field">
+                <span class="field-label">Height <span class="unit-tag">cm</span></span>
+                <input type="number" id="height-cm" min="100" max="250" step="0.5" value="173" required />
+              </label>
+            </div>
+
+            <div id="height-imperial-wrap" class="field-grid two-col hidden">
+              <label class="field">
+                <span class="field-label">Height <span class="unit-tag">ft</span></span>
+                <input type="number" id="height-ft" min="3" max="8" step="1" value="5" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Height <span class="unit-tag">in</span></span>
+                <input type="number" id="height-in" min="0" max="11.9" step="0.5" value="8" required />
+              </label>
+            </div>
+
+            <div class="segmented full-width" role="group" aria-label="Body Fat Calculation Method">
+              <button type="button" class="seg-btn active" data-bf-method="navy">Tape (WHR / Circumference)</button>
+              <button type="button" class="seg-btn" data-bf-method="manual">BIA / Known BF%</button>
+              <button type="button" class="seg-btn" data-bf-method="deurenberg">BMI Estimate</button>
+            </div>
+
+            <div id="bf-navy-fields" class="field-grid three-col">
+              <label class="field">
+                <span class="field-label">Waist <span class="unit-tag circ-unit-label">cm</span></span>
+                <input type="number" id="waist" min="40" max="220" step="0.5" value="85" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Hip <span class="unit-tag circ-unit-label">cm</span></span>
+                <input type="number" id="hip" min="50" max="220" step="0.5" value="96" required />
+              </label>
+              <label class="field">
+                <span class="field-label">WHR (Waist-to-Hip Ratio)</span>
+                <input type="number" id="whr" min="0.4" max="2.0" step="0.01" value="0.89" required />
+              </label>
+            </div>
+
+            <div id="bf-manual-fields" class="hidden">
+              <div class="field-grid four-col">
+                <label class="field">
+                  <span class="field-label">Body Fat <span class="unit-tag">%</span></span>
+                  <input type="number" id="manual-bf" min="3" max="65" step="0.1" value="21.5" required />
+                </label>
+                <label class="field">
+                  <span class="field-label">Waist <span class="unit-tag circ-unit-label">cm</span></span>
+                  <input type="number" id="waist-manual" min="40" max="220" step="0.5" value="85" required />
+                </label>
+                <label class="field">
+                  <span class="field-label">Hip <span class="unit-tag circ-unit-label">cm</span></span>
+                  <input type="number" id="hip-manual" min="50" max="220" step="0.5" value="96" required />
+                </label>
+                <label class="field">
+                  <span class="field-label">WHR (Waist-to-Hip Ratio)</span>
+                  <input type="number" id="whr-manual" min="0.4" max="2.0" step="0.01" value="0.89" required />
+                </label>
+              </div>
+            </div>
+
+            <div id="bf-deurenberg-note" class="helper-note hidden">
+              Estimates Body Fat % via Deurenberg (BMI, age, sex). Enter Waist, Hip, and WHR below:
+              <div class="field-grid three-col mt-xs">
+                <label class="field">
+                  <span class="field-label">Waist <span class="unit-tag circ-unit-label">cm</span></span>
+                  <input type="number" id="waist-deurenberg" min="40" max="220" step="0.5" value="85" required />
+                </label>
+                <label class="field">
+                  <span class="field-label">Hip <span class="unit-tag circ-unit-label">cm</span></span>
+                  <input type="number" id="hip-deurenberg" min="50" max="220" step="0.5" value="96" required />
+                </label>
+                <label class="field">
+                  <span class="field-label">WHR (Waist-to-Hip Ratio)</span>
+                  <input type="number" id="whr-deurenberg" min="0.4" max="2.0" step="0.01" value="0.89" required />
+                </label>
+              </div>
+            </div>
+
+            <!-- BIA / Body Composition Extras -->
+            <div class="field-grid three-col">
+              <label class="field">
+                <span class="field-label">Visceral Fat <span class="unit-tag">%</span></span>
+                <input type="number" id="visceral-fat" min="1" max="50" step="0.5" placeholder="e.g., 7" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Skeletal Muscle <span class="unit-tag">%</span></span>
+                <input type="number" id="skeletal-muscle" min="10" max="70" step="0.1" placeholder="e.g., 35.0" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Body Age <span class="unit-tag">yrs</span></span>
+                <input type="number" id="body-age" min="15" max="110" step="1" placeholder="e.g., 30" required />
+              </label>
+            </div>
+          </div>
+
+          <!-- Group 3: Vitals & Medical History -->
+          <div class="panel-group">
+            <div class="panel-group-header">
+              <h2>Vitals &amp; Medical Notes</h2>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Pulse Rate at Rest <span class="unit-tag">/Min</span></span>
+                <input type="number" id="pulse-rate" min="30" max="200" step="1" placeholder="e.g., 72" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Blood Pressure <span class="unit-tag">mmHg</span></span>
+                <input type="text" id="blood-pressure" placeholder="e.g., 118/78" autocomplete="off" required />
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="field-label">Any Medical Issue / Event</span>
+              <textarea id="medical-issue" rows="2" placeholder="Specify conditions, medications, or enter None" required></textarea>
+            </label>
+          </div>
+
+          <!-- Group 4: Mifflin-St Jeor & 21-Day Program Goals -->
+          <div class="panel-group">
+            <div class="panel-group-header">
+              <h2>21-Day Goals &amp; Mifflin-St Jeor</h2>
+            </div>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">Activity Level (PAL)</span>
+                <select id="activity-level" required></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Intervention Goal</span>
+                <select id="goal-select" required></select>
+              </label>
+            </div>
+            <span class="field-hint" id="activity-description"></span>
+
+            <div class="field-grid two-col">
+              <label class="field">
+                <span class="field-label">21-Day Goal Weight <span class="unit-tag" id="goal-weight-unit">kg</span></span>
+                <input type="number" id="goal-weight-override" step="0.1" placeholder="Auto-projected" required />
+              </label>
+              <label class="field">
+                <span class="field-label">21-Day Goal Waist <span class="unit-tag circ-unit-label">cm</span></span>
+                <input type="number" id="goal-waist-override" step="0.5" placeholder="Auto-projected" required />
+              </label>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Printable Personal Health Data Tracking Card -->
+      <section class="preview-panel" aria-label="Printable Personal Health Data Tracking Sheet">
+        <div class="preview-toolbar no-print">
+          <span class="preview-eyebrow">Live Printable Tracking Sheet (A4 Portrait Ready)</span>
+          <span class="status-toast" id="copy-toast" role="status" aria-live="polite"></span>
+        </div>
+
+        <article class="summary-card" id="summary-card">
+          <!-- Reference Sheet Header -->
+          <header class="sheet-header">
+            <div class="sheet-title-row">
+              <p class="sheet-clinic hidden" id="card-clinic-display"></p>
+              <h2 class="sheet-title">Personal Health Data for Tracking</h2>
+            </div>
+
+            <div class="sheet-meta-grid">
+              <div class="meta-line">
+                <span><strong>Name:</strong> <span id="card-name">—</span></span>
+                <span><strong>Age:</strong> <span id="card-age">—</span></span>
+                <span><strong>DOB:</strong> <span id="card-dob">..../..../........</span></span>
+                <span><strong>Gender:</strong> <span id="card-gender">M / F</span></span>
+              </div>
+              <div class="meta-line">
+                <span><strong>Address:</strong> <span id="card-address">................................</span></span>
+                <span><strong>Email:</strong> <span id="card-email">........................</span></span>
+                <span><strong>Whatsapp no.:</strong> <span id="card-whatsapp">....................</span></span>
+              </div>
+              <div class="meta-line">
+                <span><strong>Batch Number:</strong> <span id="card-batch">MN................</span></span>
+                <span><strong>Health Buddy Name:</strong> <span id="card-buddy">................................</span></span>
+              </div>
+            </div>
+          </header>
+
+          <!-- Empty / Invalid State -->
+          <div id="card-empty-state" class="card-empty hidden">
+            Enter valid age, weight, and height values to populate the tracking card.
+          </div>
+
+          <div id="card-content">
+            <!-- 14-Row Personal Health Data Tracking Table -->
+            <div class="table-wrap">
+              <table class="tracking-table">
+                <thead>
+                  <tr>
+                    <th rowspan="2" class="col-sl">Sl. no</th>
+                    <th rowspan="2" class="col-param">Parameters</th>
+                    <th class="col-data">Pre-intervention<br />data</th>
+                    <th rowspan="2" class="col-goal">Goals at the end<br />of the 21 Days<br />Program</th>
+                    <th rowspan="2" class="col-healthy">Healthy<br />Range</th>
+                    <th colspan="3" class="col-post-head">Post Intervention Data</th>
+                  </tr>
+                  <tr>
+                    <th class="sub-date" id="tbl-pre-date">Date</th>
+                    <th class="sub-date">Date</th>
+                    <th class="sub-date">Date</th>
+                    <th class="sub-date">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- 1. Height -->
+                  <tr>
+                    <td class="sl-cell">1</td>
+                    <td class="param-cell">Height</td>
+                    <td class="val-cell" id="t-pre-height">—</td>
+                    <td class="val-cell" id="t-goal-height">—</td>
+                    <td class="healthy-cell" id="t-range-height">—</td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="height">cm</span></td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="height">cm</span></td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="height">cm</span></td>
+                  </tr>
+                  <!-- 2. Waist Circumference -->
+                  <tr>
+                    <td class="sl-cell">2</td>
+                    <td class="param-cell">Waist Circumference</td>
+                    <td class="val-cell" id="t-pre-waist">—</td>
+                    <td class="val-cell" id="t-goal-waist">—</td>
+                    <td class="healthy-cell" id="t-range-waist">&lt; 90 cm</td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="circ">cm</span></td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="circ">cm</span></td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="circ">cm</span></td>
+                  </tr>
+                  <!-- 3. Hip Circumference -->
+                  <tr>
+                    <td class="sl-cell">3</td>
+                    <td class="param-cell">Hip Circumference</td>
+                    <td class="val-cell" id="t-pre-hip">—</td>
+                    <td class="val-cell" id="t-goal-hip">—</td>
+                    <td class="healthy-cell">—</td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="circ">cm</span></td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="circ">cm</span></td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="circ">cm</span></td>
+                  </tr>
+                  <!-- 4. Waist to Hip Ratio (WHR) -->
+                  <tr>
+                    <td class="sl-cell">4</td>
+                    <td class="param-cell">Waist to Hip Ratio (WHR)</td>
+                    <td class="val-cell" id="t-pre-whr">—</td>
+                    <td class="val-cell" id="t-goal-whr">—</td>
+                    <td class="healthy-cell" id="t-range-whr">&lt; 0.90</td>
+                    <td class="post-cell"></td>
+                    <td class="post-cell"></td>
+                    <td class="post-cell"></td>
+                  </tr>
+                  <!-- 5. Weight -->
+                  <tr>
+                    <td class="sl-cell">5</td>
+                    <td class="param-cell">Weight</td>
+                    <td class="val-cell strong-val" id="t-pre-weight">—</td>
+                    <td class="val-cell strong-val" id="t-goal-weight">—</td>
+                    <td class="healthy-cell" id="t-range-weight">—</td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="weight">kg</span></td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="weight">kg</span></td>
+                    <td class="post-cell"><span class="unit-ghost" data-unit-ghost="weight">kg</span></td>
+                  </tr>
+                  <!-- 6. Body Fat % -->
+                  <tr>
+                    <td class="sl-cell">6</td>
+                    <td class="param-cell">Body Fat %</td>
+                    <td class="val-cell" id="t-pre-bf">—</td>
+                    <td class="val-cell" id="t-goal-bf">—</td>
+                    <td class="healthy-cell" id="t-range-bf">10–20 %</td>
+                    <td class="post-cell"><span class="unit-ghost">%</span></td>
+                    <td class="post-cell"><span class="unit-ghost">%</span></td>
+                    <td class="post-cell"><span class="unit-ghost">%</span></td>
+                  </tr>
+                  <!-- 7. Visceral Fat % -->
+                  <tr>
+                    <td class="sl-cell">7</td>
+                    <td class="param-cell">Visceral Fat %</td>
+                    <td class="val-cell" id="t-pre-visceral">—</td>
+                    <td class="val-cell" id="t-goal-visceral">&lt; 10 %</td>
+                    <td class="healthy-cell" id="t-range-visceral">1–9 %</td>
+                    <td class="post-cell"><span class="unit-ghost">%</span></td>
+                    <td class="post-cell"><span class="unit-ghost">%</span></td>
+                    <td class="post-cell"><span class="unit-ghost">%</span></td>
+                  </tr>
+                  <!-- 8. Skeletal Muscle % -->
+                  <tr>
+                    <td class="sl-cell">8</td>
+                    <td class="param-cell">Skeletal Muscle %</td>
+                    <td class="val-cell" id="t-pre-muscle">—</td>
+                    <td class="val-cell" id="t-goal-muscle">Maintain / ↑</td>
+                    <td class="healthy-cell" id="t-range-muscle">33–39 %</td>
+                    <td class="post-cell"><span class="unit-ghost">%</span></td>
+                    <td class="post-cell"><span class="unit-ghost">%</span></td>
+                    <td class="post-cell"><span class="unit-ghost">%</span></td>
+                  </tr>
+                  <!-- 9. Body age -->
+                  <tr>
+                    <td class="sl-cell">9</td>
+                    <td class="param-cell">Body age</td>
+                    <td class="val-cell" id="t-pre-bodyage">—</td>
+                    <td class="val-cell" id="t-goal-bodyage">—</td>
+                    <td class="healthy-cell" id="t-range-bodyage">≤ Age</td>
+                    <td class="post-cell"><span class="unit-ghost">Yrs</span></td>
+                    <td class="post-cell"><span class="unit-ghost">Yrs</span></td>
+                    <td class="post-cell"><span class="unit-ghost">Yrs</span></td>
+                  </tr>
+                  <!-- 10. Resting Metabolism (Mifflin-St Jeor) -->
+                  <tr>
+                    <td class="sl-cell">10</td>
+                    <td class="param-cell">Resting Metabolism <span class="param-note">(Mifflin-St Jeor)</span></td>
+                    <td class="val-cell strong-val" id="t-pre-bmr">—</td>
+                    <td class="val-cell" id="t-goal-bmr">—</td>
+                    <td class="healthy-cell" id="t-range-bmr">BMR Kcal</td>
+                    <td class="post-cell"><span class="unit-ghost">Kcal</span></td>
+                    <td class="post-cell"><span class="unit-ghost">Kcal</span></td>
+                    <td class="post-cell"><span class="unit-ghost">Kcal</span></td>
+                  </tr>
+                  <!-- 11. BMI + Select Category -->
+                  <tr>
+                    <td rowspan="2" class="sl-cell">11</td>
+                    <td class="param-cell">BMI</td>
+                    <td class="val-cell strong-val" id="t-pre-bmi">—</td>
+                    <td class="val-cell" id="t-goal-bmi">—</td>
+                    <td class="healthy-cell">18.5 – 22.9</td>
+                    <td class="post-cell"></td>
+                    <td class="post-cell"></td>
+                    <td class="post-cell"></td>
+                  </tr>
+                  <tr>
+                    <td class="param-cell">Select the Category</td>
+                    <td colspan="6" class="category-cell">
+                      <div class="bmi-checkbox-strip">
+                        <div class="bmi-check-item" id="chk-underweight">
+                          <span class="chk-box" aria-hidden="true"></span>
+                          <span><strong>&lt; 18.5</strong><small>Underweight</small></span>
+                        </div>
+                        <div class="bmi-check-item" id="chk-maintenance">
+                          <span class="chk-box" aria-hidden="true"></span>
+                          <span><strong>18.5 – 22.9</strong><small>Maintenance</small></span>
+                        </div>
+                        <div class="bmi-check-item" id="chk-overweight">
+                          <span class="chk-box" aria-hidden="true"></span>
+                          <span><strong>23 – 24.9</strong><small>Overweight</small></span>
+                        </div>
+                        <div class="bmi-check-item" id="chk-obese">
+                          <span class="chk-box" aria-hidden="true"></span>
+                          <span><strong>≥ 25</strong><small>Obese Class I/II/III</small></span>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- 12. Pulse rate -->
+                  <tr>
+                    <td class="sl-cell">12</td>
+                    <td class="param-cell">Pulse rate (Heart Rate) at rest</td>
+                    <td class="val-cell" id="t-pre-pulse">—</td>
+                    <td class="val-cell">60 – 80 /Min</td>
+                    <td class="healthy-cell">60 – 100 /Min</td>
+                    <td class="post-cell"><span class="unit-ghost">/Min</span></td>
+                    <td class="post-cell"><span class="unit-ghost">/Min</span></td>
+                    <td class="post-cell"><span class="unit-ghost">/Min</span></td>
+                  </tr>
+                  <!-- 13. Blood Pressure -->
+                  <tr>
+                    <td class="sl-cell">13</td>
+                    <td class="param-cell">Blood Pressure</td>
+                    <td class="val-cell" id="t-pre-bp">—</td>
+                    <td class="val-cell">&lt; 120/80</td>
+                    <td class="healthy-cell">&lt; 120/80 mmHg</td>
+                    <td class="post-cell"><span class="unit-ghost">mmHg</span></td>
+                    <td class="post-cell"><span class="unit-ghost">mmHg</span></td>
+                    <td class="post-cell"><span class="unit-ghost">mmHg</span></td>
+                  </tr>
+                  <!-- 14. Any Medical Issue/event -->
+                  <tr>
+                    <td class="sl-cell">14</td>
+                    <td class="param-cell">Any Medical Issue/event<br /><span class="param-note">(Please specify)</span></td>
+                    <td colspan="6" class="medical-cell" id="t-medical-issue">—</td>
+                  </tr>
+                  <!-- Signature of Health Buddy -->
+                  <tr class="sig-row">
+                    <td colspan="2" class="param-cell">Signature of Health Buddy</td>
+                    <td></td>
+                    <td></td>
+                    <td class="healthy-cell"></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Compact Metabolic & Body Composition Summary Strip (Mifflin-St Jeor + Asia-Pacific Scale) -->
+            <section class="insights-strip">
+              <div class="insights-top">
+                <div class="insight-bmi-bar">
+                  <div class="insight-head">
+                    <span class="insight-title">Asia-Pacific BMI Position</span>
+                    <span class="badge" id="card-bmi-badge">—</span>
+                  </div>
+                  <div class="bmi-scale-bar">
+                    <div class="scale-seg seg-under" style="width: 20.45%"></div>
+                    <div class="scale-seg seg-normal" style="width: 20.45%"></div>
+                    <div class="scale-seg seg-over" style="width: 9.10%"></div>
+                    <div class="scale-seg seg-obese1" style="width: 22.73%"></div>
+                    <div class="scale-seg seg-obese2" style="width: 27.27%"></div>
+                    <div class="scale-marker" id="card-bmi-marker" style="left: 50%">
+                      <span class="marker-dot"></span>
+                    </div>
+                  </div>
+                  <div class="bmi-scale-ticks">
+                    <span>14</span>
+                    <span style="left: 20.45%">18.5</span>
+                    <span style="left: 40.90%">23.0</span>
+                    <span style="left: 50.00%">25.0</span>
+                    <span style="left: 72.73%">30.0</span>
+                    <span style="left: 100%">36+</span>
+                  </div>
+                  <p class="insight-sub" id="card-who-comparison">—</p>
+                </div>
+
+                <div class="insight-comp-box">
+                  <div class="insight-head">
+                    <span class="insight-title">Body Composition Split</span>
+                    <span class="insight-tag" id="card-bf-source">WHR / BIA</span>
+                  </div>
+                  <div class="comp-mini-metrics">
+                    <div><span>Lean Mass (FFM)</span><strong id="card-lbm">—</strong></div>
+                    <div><span>Fat Mass</span><strong id="card-fm">—</strong></div>
+                    <div><span>FFMI</span><strong id="card-ffmi">—</strong></div>
+                    <div><span>WHtR</span><strong id="card-whtr">—</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="insights-metabolic">
+                <div class="met-pill">
+                  <span>Resting BMR</span>
+                  <strong id="card-bmr">— kcal</strong>
+                </div>
+                <div class="met-pill">
+                  <span id="card-activity-label">TDEE (1.55×)</span>
+                  <strong id="card-tdee">— kcal</strong>
+                </div>
+                <div class="met-pill primary">
+                  <span id="card-goal-label">21-Day Daily Target</span>
+                  <strong id="card-target-kcal">— kcal</strong>
+                </div>
+                <div class="met-pill macros">
+                  <span>Daily Macros (P / C / F)</span>
+                  <strong id="card-macros-inline">—</strong>
+                </div>
+              </div>
+
+              <div class="safety-banner hidden" id="card-safety-banner">
+                Minimum clinical calorie floor applied (<span id="card-floor-val">1,500</span> kcal/day) to protect lean mass and micronutrient adequacy.
+              </div>
+            </section>
+          </div>
+
+          <!-- Card Footer -->
+          <footer class="card-footer">
+            <span>Equations: Mifflin-St Jeor (1990) · WHO/WPRO Asia-Pacific BMI (2000) · WHR / Deurenberg BF%</span>
+            <span>For 21-day wellness tracking &amp; practitioner guidance; not a medical diagnosis.</span>
+          </footer>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="calculations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
