@@ -1559,7 +1559,7 @@ function getMemberSprintSummary(trackerObj = {}) {
           <td><span class="badge ${statusClass}">${escapeHtml(u.status)}</span></td>
           <td><strong>${pct}%</strong></td>
           <td class="action-group">
-            <button type="button" class="btn btn-sm" onclick="openInspectModal('${escapeHtml(u.id || u.phone)}')">View</button>
+<button type="button" class="btn btn-sm" onclick="openInspectModal('${escapeHtml(u.id || u.phone)}')">View</button><button type="button" class="btn btn-sm" style="background:#0f766e;color:#fff;" onclick="openAdminBcaSheet({id:decodeURIComponent('${encodeURIComponent(u.id || u.memberId || u.phone || '')}'),memberId:decodeURIComponent('${encodeURIComponent(u.id || u.memberId || u.phone || '')}'),name:decodeURIComponent('${encodeURIComponent(u.name || '')}'),batch:decodeURIComponent('${encodeURIComponent(u.batch || u.batchNumber || 'Batch 26')}'),healthBuddy:decodeURIComponent('${encodeURIComponent(u.healthBuddy || u.buddyName || '')}'),whatsapp:decodeURIComponent('${encodeURIComponent(u.whatsapp || u.phone || '')}'),email:decodeURIComponent('${encodeURIComponent(u.email || '')}'),address:decodeURIComponent('${encodeURIComponent(u.address || '')}')})">BCA</button>
 ${u.role !== "admin" && u.status === "pending" ? `<button type="button" class="btn btn-sm" style="background:#15803d;color:#fff;" data-act="approve" data-phone="${escapeHtml(u.phone)}">Approve</button>` : ""}${u.role !== "admin" && u.status === "active" ? `<button type="button" class="btn btn-sm btn-amber" data-act="block" data-phone="${escapeHtml(u.phone)}">Block</button>` : ""}
             ${u.role !== "admin" ? `<button class="btn btn-sm btn-danger" data-act="delete" data-phone="${u.phone}">Delete</button>` : `<span style="font-size:0.75rem;color:var(--muted)">Protected</span>`}
           </td>
@@ -2226,5 +2226,90 @@ handleBotResponse(val);
     </div>
   </div>
 </div>  
+<div id="adminBcaFrameModal" style="display:none;position:fixed;inset:0;z-index:9995;background:rgba(15,23,42,0.7);padding:16px;align-items:center;justify-content:center;">
+  <div style="width:min(1320px,97vw);height:92vh;background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0f766e;color:#fff;gap:8px;flex-wrap:wrap;">
+      <strong id="bcaFrameTitle">Member BCA Sheet</strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="bcaFrameSaveBtn" style="padding:6px 12px;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Save to Firebase</button>
+        <button type="button" id="bcaFramePrintBtn" style="padding:6px 12px;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Print Sheet</button>
+        <button type="button" id="bcaFrameCloseBtn" style="padding:6px 12px;border:none;border-radius:6px;font-weight:700;cursor:pointer;">&times; Close</button>
+      </div>
+    </div>
+    <iframe id="bcaSheetIframe" src="about:blank" style="flex:1;border:0;width:100%;" title="21-Day Personal Health Data Sheet"></iframe>
+  </div>
+</div>
+
+<script>
+(function () {
+  const modal = document.getElementById('adminBcaFrameModal');
+  const iframe = document.getElementById('bcaSheetIframe');
+  const titleEl = document.getElementById('bcaFrameTitle');
+  let activeMember = null;
+
+  window.openAdminBcaSheet = async function (member) {
+    if (!member || !modal || !iframe) return;
+    activeMember = member;
+    const memberId = member.id || member.memberId;
+    titleEl.textContent = `BCA Sheet — ${member.name || 'Member'} (${memberId || ''})`;
+
+    let savedSheet = null;
+    const db = typeof getFeedbackDb === 'function' ? getFeedbackDb() : null;
+    if (db && memberId) {
+      const snap = await db.ref(`bca/${memberId}/sheet`).once('value');
+      savedSheet = snap.val();
+    }
+
+    iframe.onload = () => {
+      iframe.contentWindow.postMessage({
+        source: 'hwhl-admin-console',
+        type: 'LOAD_MEMBER',
+        member,
+        savedSheet
+      }, window.location.origin);
+    };
+    iframe.src = `./bca-sheet/index.html?memberId=${encodeURIComponent(memberId || '')}`;
+    modal.style.display = 'flex';
+  };
+
+  document.getElementById('bcaFrameSaveBtn')?.addEventListener('click', () => {
+    if (!activeMember || !iframe?.contentWindow) return;
+    iframe.contentWindow.postMessage({
+      source: 'hwhl-admin-console',
+      type: 'REQUEST_SAVE',
+      memberId: activeMember.id || activeMember.memberId
+    }, window.location.origin);
+  });
+
+  document.getElementById('bcaFramePrintBtn')?.addEventListener('click', () => {
+    iframe?.contentWindow?.postMessage({ source: 'hwhl-admin-console', type: 'PRINT_SHEET' }, window.location.origin);
+  });
+
+  document.getElementById('bcaFrameCloseBtn')?.addEventListener('click', () => {
+    modal.style.display = 'none';
+    iframe.src = 'about:blank';
+    activeMember = null;
+  });
+
+  window.addEventListener('message', async (event) => {
+    if (event.origin !== window.location.origin) return;
+    const data = event.data || {};
+    if (data.source !== 'hwhl-bca-sheet' || data.type !== 'SAVE_PAYLOAD') return;
+
+    const db = typeof getFeedbackDb === 'function' ? getFeedbackDb() : null;
+    if (!db || !data.memberId) return;
+
+    await db.ref(`bca/${data.memberId}/sheet`).set({
+      ...data.sheet,
+      memberId: data.memberId,
+      memberName: activeMember?.name || '',
+      updatedBy: 'HWHL-ADMIN',
+      updatedAt: Date.now()
+    });
+    alert(`Saved 21-Day BCA sheet for ${activeMember?.name || data.memberId}.`);
+  });
+})();
+</script>
+
 </body>
 </html>
