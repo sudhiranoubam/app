@@ -642,6 +642,37 @@
   <button type="button" id="dismissNoticeBtn" class="notice-close" aria-label="Dismiss notice">×</button>
 </div>
     <main>
+      <section class="live-session-card" aria-label="Morning Wellness Session Live Stream">
+      <div class="live-header">
+        <div>
+          <h3>4:30 AM Morning Session (Live)</h3>
+          <p>HWHL Optimal Health Program · Zoom Broadcast</p>
+        </div>
+        <span class="live-badge">LIVE</span>
+      </div>
+
+      <div class="video-wrap">
+        <iframe
+          id="morningLiveIframe"
+          src="https://www.youtube-nocookie.com/embed/YOUR_VIDEO_ID?rel=0&modestbranding=1"
+          title="HWHL 4:30 AM Morning Session Live"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          loading="lazy">
+        </iframe>
+      </div>
+
+      <div class="live-actions">
+        <a
+          id="morningLiveFallback"
+          href="https://www.youtube.com/watch?v=YOUR_VIDEO_ID"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-youtube">
+          Watch directly on YouTube
+        </a>
+      </div>
+    </section>
       <!-- TAB 1: 21-DAY TRACKER -->
       <section id="tracker" class="tab-panel active">
         <div class="card">
@@ -1991,6 +2022,78 @@ async function sendAdminFeedbackReply(memberId, ticketId) {
     background: #0f766e; color: #fff; border: none; border-radius: 10px;
     padding: 0 13px; font-weight: 600; cursor: pointer;
   }
+  .live-session-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px;
+  max-width: 820px;
+  margin: 0 auto 20px;
+}
+
+.live-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.live-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #0f172a;
+}
+
+.live-header p {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.live-badge {
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.video-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%; /* 16:9 */
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.video-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.live-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-youtube {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
 </style>
 
 <button id="hwhlBotBtn" type="button" aria-label="Open HWHL Assistant">
